@@ -2,32 +2,32 @@
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 
   <!--
-    SCARCE RESOURCES — Ore Distribution Override
-    Designed to create a progression path through the solar system.
+    SCARCE RESOURCES — Ore Distribution Override (faithful re-implementation)
 
-    Distribution summary:
-      All bodies : Iron, Nickel, Silicon, Ice (baseline)
-      Moons      : + Silver, Gold (Gold only deep >100 m — needs large ore detector)
-      EarthLike  : + Cobalt (plentiful), Magnesium (rare; also thin deep veins >100 m)
-      Mars       : + Platinum (replaces Silver/Gold/Cobalt/Magnesium)
-      Alien      : + Uranium ONLY (unique — replaces all other rarer ores)
-      Pertam     : + Cobalt (canyon biome via texture value 250),
-                     Magnesium (cracked-soil biome),
-                     Silver (rare), Gold (rare, >80 m)
+    Reproduces the original Scarce Resources mod's OreMappings design without the
+    staleness trap (we ship partial definitions only — Id + OreMappings — so all
+    other planet properties fall back to current vanilla).
 
-    HOW IT WORKS:
-      Each <Ore> entry maps a byte Value from the planet's ore-map texture PNG to
-      an ore type at a given depth range. This file re-assigns those value slots to
-      different ore types without changing the underlying textures, so the geographic
-      distribution of each ore slot on the planet surface is preserved from vanilla.
+    Per-planet rare ore (underground OreMappings):
+      EarthLike : Cobalt (16 slots — plentiful). Magnesium (2 deep thin slots, 107 m+).
+      Moon      : Silver (6) + Gold (6, including 3 shallow + 3 deep).
+      Europa    : Silver (6) + Gold (6).
+      Titan     : Silver (6) + Gold (6).
+      Triton    : Magnesium ONLY (24 slots — Triton is the Mg planet).
+      Mars      : Platinum (6) — replaces all former Cobalt/Silver/Magnesium/Gold.
+      Alien     : Uranium (6) — replaces former Ice slots. Plus extra Ice at former
+                  Cobalt/Magnesium slots.
+      Pertam    : Cobalt (1), Magnesium (1), Gold (1), Silver (1) — extreme sparsity.
+                  Canyon (value 250) becomes Iron (matches original; vanilla had Cobalt).
 
-    NOTE on partial definitions:
-      Only <OreMappings> is specified per planet. All other planet properties
-      (terrain, sounds, vegetation) are left to vanilla defaults.
+    Surface rocks add probabilistic rare-ore conversions per biome — see
+    Data/VoxelMaterialChanges.sbc.
+
+    Asteroids contain Iron + Silver only — see Data/VoxelMaterials_asteroids.sbc.
   -->
 
   <!-- ═══════════════════════════════════════════════════════════════ -->
-  <!-- EARTHLIKE — Cobalt (plentiful), Magnesium (rare + deep veins)  -->
+  <!-- EARTHLIKE — Cobalt-rich, deep-thin Magnesium                    -->
   <!-- ═══════════════════════════════════════════════════════════════ -->
   <Definition xsi:type="PlanetGeneratorDefinition">
     <Id>
@@ -35,434 +35,10 @@
       <SubtypeId>EarthLike</SubtypeId>
     </Id>
     <OreMappings>
-      <!-- Surface quick-start ores -->
-      <Ore Value="200" Type="Iron_02"    Start="3"  Depth="7"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="220" Type="Nickel_01"  Start="3"  Depth="7"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="240" Type="Silicon_01" Start="3"  Depth="7"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="200" Type="Iron_02"    Start="3"  Depth="7" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="220" Type="Nickel_01"  Start="3"  Depth="7" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="240" Type="Silicon_01" Start="3"  Depth="7" TargetColor="#616c83" ColorInfluence="15"/>
 
-      <!-- Iron -->
-      <Ore Value="1"  Type="Iron_02" Start="10" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="4"  Type="Iron_02" Start="12" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="8"  Type="Iron_02" Start="14" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="12" Type="Iron_02" Start="25" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="16" Type="Iron_02" Start="28" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="20" Type="Iron_02" Start="31" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- Nickel -->
-      <Ore Value="24" Type="Nickel_01" Start="10" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="28" Type="Nickel_01" Start="11" Depth="4" TargetColor="#b7340a" ColorInfluence="15"/>
-      <Ore Value="32" Type="Nickel_01" Start="11" Depth="6" TargetColor="#b7340a" ColorInfluence="15"/>
-      <Ore Value="36" Type="Nickel_01" Start="24" Depth="5" TargetColor="#b7340a" ColorInfluence="15"/>
-      <Ore Value="40" Type="Nickel_01" Start="27" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="44" Type="Nickel_01" Start="30" Depth="8" TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- Silicon -->
-      <Ore Value="48" Type="Silicon_01" Start="9"  Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="52" Type="Silicon_01" Start="13" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="56" Type="Silicon_01" Start="10" Depth="6"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="60" Type="Silicon_01" Start="22" Depth="6"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="64" Type="Silicon_01" Start="25" Depth="7"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="68" Type="Silicon_01" Start="27" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- Cobalt (primary rarer ore on Earth) -->
-      <Ore Value="72"  Type="Cobalt_01" Start="20" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="76"  Type="Cobalt_01" Start="22" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="80"  Type="Cobalt_01" Start="26" Depth="6"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="84"  Type="Cobalt_01" Start="52" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="88"  Type="Cobalt_01" Start="55" Depth="6"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="92"  Type="Cobalt_01" Start="62" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
-      <!-- former Silver slots → more Cobalt (Earth is a good early-game Cobalt source) -->
-      <Ore Value="96"  Type="Cobalt_01" Start="21" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="100" Type="Cobalt_01" Start="25" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="104" Type="Cobalt_01" Start="31" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="108" Type="Cobalt_01" Start="55" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="112" Type="Cobalt_01" Start="58" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="116" Type="Cobalt_01" Start="63" Depth="11" TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- Magnesium (rare, shallow) -->
-      <Ore Value="120" Type="Magnesium_01" Start="23" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="124" Type="Magnesium_01" Start="26" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="128" Type="Magnesium_01" Start="29" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- Ice -->
-      <Ore Value="132" Type="Ice_01" Start="13" Depth="7"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="136" Type="Ice_01" Start="15" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="140" Type="Ice_01" Start="19" Depth="10" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="144" Type="Ice_01" Start="22" Depth="2"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="148" Type="Ice_01" Start="25" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="152" Type="Ice_01" Start="28" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- Cobalt (deep) -->
-      <Ore Value="156" Type="Cobalt_01" Start="80" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="160" Type="Cobalt_01" Start="89" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="164" Type="Cobalt_01" Start="96" Depth="11" TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- Magnesium deep thin veins (>100 m — requires drilling or a good ore detector) -->
-      <Ore Value="168" Type="Magnesium_01" Start="105" Depth="2" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="172" Type="Magnesium_01" Start="110" Depth="2" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="176" Type="Magnesium_01" Start="115" Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="180" Type="Magnesium_01" Start="120" Depth="2" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="184" Type="Magnesium_01" Start="125" Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="188" Type="Magnesium_01" Start="130" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
-    </OreMappings>
-  </Definition>
-
-  <!-- ═══════════════════════════════════════════════════════════════ -->
-  <!-- MOON — Silver + Gold (Gold only deep >100 m)                   -->
-  <!-- ═══════════════════════════════════════════════════════════════ -->
-  <Definition xsi:type="PlanetGeneratorDefinition">
-    <Id>
-      <TypeId>PlanetGeneratorDefinition</TypeId>
-      <SubtypeId>Moon</SubtypeId>
-    </Id>
-    <OreMappings>
-      <!-- Surface quick-start ores -->
-      <Ore Value="200" Type="Iron_02"    Start="3" Depth="7" TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="220" Type="Nickel_01"  Start="3" Depth="7" TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="240" Type="Silicon_01" Start="3" Depth="7" TargetColor="#FFFFFF" ColorInfluence="15"/>
-
-      <!-- Iron -->
-      <Ore Value="1"  Type="Iron_02" Start="10" Depth="3"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="4"  Type="Iron_02" Start="12" Depth="3"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="8"  Type="Iron_02" Start="14" Depth="4"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="12" Type="Iron_02" Start="25" Depth="5"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="16" Type="Iron_02" Start="28" Depth="5"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="20" Type="Iron_02" Start="31" Depth="8"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-
-      <!-- Nickel -->
-      <Ore Value="24" Type="Nickel_01" Start="10" Depth="4" TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="28" Type="Nickel_01" Start="11" Depth="4" TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="32" Type="Nickel_01" Start="11" Depth="6" TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="36" Type="Nickel_01" Start="24" Depth="5" TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="40" Type="Nickel_01" Start="27" Depth="5" TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="44" Type="Nickel_01" Start="30" Depth="8" TargetColor="#FFFFFF" ColorInfluence="15"/>
-
-      <!-- Silicon -->
-      <Ore Value="48" Type="Silicon_01" Start="9"  Depth="4" TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="52" Type="Silicon_01" Start="13" Depth="4" TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="56" Type="Silicon_01" Start="10" Depth="6" TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="60" Type="Silicon_01" Start="22" Depth="6" TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="64" Type="Silicon_01" Start="25" Depth="7" TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="68" Type="Silicon_01" Start="27" Depth="9" TargetColor="#FFFFFF" ColorInfluence="15"/>
-
-      <!-- former Cobalt slots → Iron (no Cobalt on Moon) -->
-      <Ore Value="72" Type="Iron_02" Start="20" Depth="3"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="76" Type="Iron_02" Start="22" Depth="4"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="80" Type="Iron_02" Start="26" Depth="6"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="84" Type="Iron_02" Start="52" Depth="5"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="88" Type="Iron_02" Start="55" Depth="6"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="92" Type="Iron_02" Start="62" Depth="9"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-
-      <!-- Silver -->
-      <Ore Value="96"  Type="Silver_01" Start="21" Depth="3"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="100" Type="Silver_01" Start="25" Depth="3"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="104" Type="Silver_01" Start="31" Depth="5"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="108" Type="Silver_01" Start="55" Depth="8"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="112" Type="Silver_01" Start="58" Depth="9"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="116" Type="Silver_01" Start="63" Depth="11" TargetColor="#FFFFFF" ColorInfluence="15"/>
-
-      <!-- former Magnesium slots → Nickel/Silicon (no Magnesium on Moon) -->
-      <Ore Value="120" Type="Nickel_01"  Start="23" Depth="4"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="124" Type="Nickel_01"  Start="26" Depth="4"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="128" Type="Nickel_01"  Start="29" Depth="5"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="132" Type="Silicon_01" Start="53" Depth="7"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="136" Type="Silicon_01" Start="55" Depth="8"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="140" Type="Silicon_01" Start="59" Depth="10" TargetColor="#FFFFFF" ColorInfluence="15"/>
-
-      <!-- Ice -->
-      <Ore Value="144" Type="Ice_01" Start="32" Depth="2"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="148" Type="Ice_01" Start="35" Depth="3"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="152" Type="Ice_01" Start="38" Depth="5"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="156" Type="Ice_01" Start="80" Depth="8"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="160" Type="Ice_01" Start="89" Depth="9"  TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="164" Type="Ice_01" Start="96" Depth="11" TargetColor="#FFFFFF" ColorInfluence="15"/>
-
-      <!-- Silver (additional — former shallow Gold slots) -->
-      <Ore Value="168" Type="Silver_01" Start="40" Depth="1" TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="172" Type="Silver_01" Start="42" Depth="2" TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="176" Type="Silver_01" Start="45" Depth="3" TargetColor="#FFFFFF" ColorInfluence="15"/>
-
-      <!-- Gold (deep only — requires large ore detector at max range) -->
-      <Ore Value="180" Type="Gold_01" Start="100" Depth="4" TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="184" Type="Gold_01" Start="107" Depth="5" TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="188" Type="Gold_01" Start="112" Depth="8" TargetColor="#FFFFFF" ColorInfluence="15"/>
-
-      <!-- former Platinum slots → more Gold/Silver -->
-      <Ore Value="192" Type="Gold_01"   Start="110" Depth="5" TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="196" Type="Gold_01"   Start="115" Depth="6" TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="208" Type="Gold_01"   Start="120" Depth="8" TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="212" Type="Silver_01" Start="60"  Depth="5" TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="217" Type="Silver_01" Start="65"  Depth="6" TargetColor="#FFFFFF" ColorInfluence="15"/>
-      <Ore Value="222" Type="Silver_01" Start="70"  Depth="8" TargetColor="#FFFFFF" ColorInfluence="15"/>
-    </OreMappings>
-  </Definition>
-
-  <!-- ═══════════════════════════════════════════════════════════════ -->
-  <!-- EUROPA — Silver + Gold (Gold deep)                             -->
-  <!-- ═══════════════════════════════════════════════════════════════ -->
-  <Definition xsi:type="PlanetGeneratorDefinition">
-    <Id>
-      <TypeId>PlanetGeneratorDefinition</TypeId>
-      <SubtypeId>Europa</SubtypeId>
-    </Id>
-    <OreMappings>
-      <!-- Iron -->
-      <Ore Value="1"  Type="Iron_02" Start="10" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="4"  Type="Iron_02" Start="12" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="8"  Type="Iron_02" Start="14" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="12" Type="Iron_02" Start="25" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="16" Type="Iron_02" Start="28" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="20" Type="Iron_02" Start="31" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- Nickel -->
-      <Ore Value="24" Type="Nickel_01" Start="10" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="28" Type="Nickel_01" Start="11" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="32" Type="Nickel_01" Start="11" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="36" Type="Nickel_01" Start="24" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="40" Type="Nickel_01" Start="27" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="44" Type="Nickel_01" Start="30" Depth="8" TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- Silicon -->
-      <Ore Value="48" Type="Silicon_01" Start="9"  Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="52" Type="Silicon_01" Start="13" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="56" Type="Silicon_01" Start="10" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="60" Type="Silicon_01" Start="22" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="64" Type="Silicon_01" Start="25" Depth="7" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="68" Type="Silicon_01" Start="27" Depth="9" TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- former Cobalt slots → Iron -->
-      <Ore Value="72" Type="Iron_02" Start="20" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="76" Type="Iron_02" Start="22" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="80" Type="Iron_02" Start="26" Depth="6"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="84" Type="Iron_02" Start="52" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="88" Type="Iron_02" Start="55" Depth="6"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="92" Type="Iron_02" Start="62" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- Silver -->
-      <Ore Value="96"  Type="Silver_01" Start="21" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="100" Type="Silver_01" Start="25" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="104" Type="Silver_01" Start="31" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="108" Type="Silver_01" Start="55" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="112" Type="Silver_01" Start="58" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="116" Type="Silver_01" Start="63" Depth="11" TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- former Magnesium slots → Nickel/Silicon -->
-      <Ore Value="120" Type="Nickel_01"  Start="23" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="124" Type="Nickel_01"  Start="26" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="128" Type="Nickel_01"  Start="29" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="132" Type="Silicon_01" Start="53" Depth="7"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="136" Type="Silicon_01" Start="55" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="140" Type="Silicon_01" Start="59" Depth="10" TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- Ice -->
-      <Ore Value="144" Type="Ice_01" Start="32" Depth="2"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="148" Type="Ice_01" Start="35" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="152" Type="Ice_01" Start="38" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="156" Type="Ice_01" Start="80" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="160" Type="Ice_01" Start="89" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="164" Type="Ice_01" Start="96" Depth="11" TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- Silver (additional — former shallow Gold slots) -->
-      <Ore Value="168" Type="Silver_01" Start="40" Depth="1" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="172" Type="Silver_01" Start="42" Depth="2" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="176" Type="Silver_01" Start="45" Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- Gold (deep only) -->
-      <Ore Value="180" Type="Gold_01" Start="100" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="184" Type="Gold_01" Start="107" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="188" Type="Gold_01" Start="112" Depth="8" TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- former Platinum slots → more Silver/Gold -->
-      <Ore Value="192" Type="Silver_01" Start="50"  Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="196" Type="Silver_01" Start="55"  Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="208" Type="Silver_01" Start="60"  Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="212" Type="Gold_01"   Start="115" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="217" Type="Gold_01"   Start="120" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="222" Type="Gold_01"   Start="125" Depth="8" TargetColor="#616c83" ColorInfluence="15"/>
-    </OreMappings>
-  </Definition>
-
-  <!-- ═══════════════════════════════════════════════════════════════ -->
-  <!-- TITAN — Silver + Gold (Gold all deep)                          -->
-  <!-- ═══════════════════════════════════════════════════════════════ -->
-  <Definition xsi:type="PlanetGeneratorDefinition">
-    <Id>
-      <TypeId>PlanetGeneratorDefinition</TypeId>
-      <SubtypeId>Titan</SubtypeId>
-    </Id>
-    <OreMappings>
-      <!-- Iron -->
-      <Ore Value="1"  Type="Iron_02" Start="10" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="4"  Type="Iron_02" Start="12" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="8"  Type="Iron_02" Start="14" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="12" Type="Iron_02" Start="25" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="16" Type="Iron_02" Start="28" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="20" Type="Iron_02" Start="31" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- Nickel -->
-      <Ore Value="24" Type="Nickel_01" Start="10" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="28" Type="Nickel_01" Start="11" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="32" Type="Nickel_01" Start="11" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="36" Type="Nickel_01" Start="24" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="40" Type="Nickel_01" Start="27" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="44" Type="Nickel_01" Start="30" Depth="8" TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- Silicon -->
-      <Ore Value="48" Type="Silicon_01" Start="9"  Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="52" Type="Silicon_01" Start="13" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="56" Type="Silicon_01" Start="10" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="60" Type="Silicon_01" Start="22" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="64" Type="Silicon_01" Start="25" Depth="7" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="68" Type="Silicon_01" Start="27" Depth="9" TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- former Cobalt slots → Iron -->
-      <Ore Value="72" Type="Iron_02" Start="20" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="76" Type="Iron_02" Start="22" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="80" Type="Iron_02" Start="26" Depth="6"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="84" Type="Iron_02" Start="52" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="88" Type="Iron_02" Start="55" Depth="6"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="92" Type="Iron_02" Start="62" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- Silver -->
-      <Ore Value="96"  Type="Silver_01" Start="21" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="100" Type="Silver_01" Start="25" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="104" Type="Silver_01" Start="31" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="108" Type="Silver_01" Start="55" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="112" Type="Silver_01" Start="58" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="116" Type="Silver_01" Start="63" Depth="11" TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- former Magnesium slots → Nickel/Silicon -->
-      <Ore Value="120" Type="Nickel_01"  Start="23" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="124" Type="Nickel_01"  Start="26" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="128" Type="Nickel_01"  Start="29" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="132" Type="Silicon_01" Start="53" Depth="7"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="136" Type="Silicon_01" Start="55" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="140" Type="Silicon_01" Start="59" Depth="10" TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- Ice -->
-      <Ore Value="144" Type="Ice_01" Start="32" Depth="2"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="148" Type="Ice_01" Start="35" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="152" Type="Ice_01" Start="38" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="156" Type="Ice_01" Start="80" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="160" Type="Ice_01" Start="89" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="164" Type="Ice_01" Start="96" Depth="11" TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- Gold (all deep — Titan is a distant moon) -->
-      <Ore Value="168" Type="Gold_01" Start="100" Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="172" Type="Gold_01" Start="105" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="176" Type="Gold_01" Start="110" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="180" Type="Gold_01" Start="115" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="184" Type="Gold_01" Start="120" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="188" Type="Gold_01" Start="125" Depth="8" TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- former Platinum slots → more Silver -->
-      <Ore Value="192" Type="Silver_01" Start="50" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="196" Type="Silver_01" Start="55" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="208" Type="Silver_01" Start="60" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="212" Type="Silver_01" Start="65" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="217" Type="Silver_01" Start="70" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="222" Type="Silver_01" Start="75" Depth="8" TargetColor="#616c83" ColorInfluence="15"/>
-    </OreMappings>
-  </Definition>
-
-  <!-- ═══════════════════════════════════════════════════════════════ -->
-  <!-- TRITON — Silver + Gold; Ice added (vanilla had none)           -->
-  <!-- ═══════════════════════════════════════════════════════════════ -->
-  <Definition xsi:type="PlanetGeneratorDefinition">
-    <Id>
-      <TypeId>PlanetGeneratorDefinition</TypeId>
-      <SubtypeId>Triton</SubtypeId>
-    </Id>
-    <OreMappings>
-      <!-- Surface quick-start ores -->
-      <Ore Value="200" Type="Iron_02"    Start="3" Depth="7"/>
-      <Ore Value="220" Type="Nickel_01"  Start="3" Depth="7"/>
-      <Ore Value="240" Type="Silicon_01" Start="3" Depth="7"/>
-
-      <!-- Iron -->
-      <Ore Value="1"  Type="Iron_02" Start="10" Depth="3"/>
-      <Ore Value="4"  Type="Iron_02" Start="12" Depth="3"/>
-      <Ore Value="8"  Type="Iron_02" Start="14" Depth="4"/>
-      <Ore Value="12" Type="Iron_02" Start="25" Depth="5"/>
-      <Ore Value="16" Type="Iron_02" Start="28" Depth="5"/>
-      <Ore Value="20" Type="Iron_02" Start="31" Depth="8"/>
-
-      <!-- Nickel -->
-      <Ore Value="24" Type="Nickel_01" Start="10" Depth="4"/>
-      <Ore Value="28" Type="Nickel_01" Start="11" Depth="4"/>
-      <Ore Value="32" Type="Nickel_01" Start="11" Depth="6"/>
-      <Ore Value="36" Type="Nickel_01" Start="24" Depth="5"/>
-      <Ore Value="40" Type="Nickel_01" Start="27" Depth="5"/>
-      <Ore Value="44" Type="Nickel_01" Start="30" Depth="8"/>
-
-      <!-- Silicon -->
-      <Ore Value="48" Type="Silicon_01" Start="9"  Depth="4"/>
-      <Ore Value="52" Type="Silicon_01" Start="13" Depth="4"/>
-      <Ore Value="56" Type="Silicon_01" Start="10" Depth="6"/>
-      <Ore Value="60" Type="Silicon_01" Start="22" Depth="6"/>
-      <Ore Value="64" Type="Silicon_01" Start="25" Depth="7"/>
-      <Ore Value="68" Type="Silicon_01" Start="27" Depth="9"/>
-
-      <!-- former Cobalt slots → Iron -->
-      <Ore Value="72" Type="Iron_02" Start="20" Depth="3"/>
-      <Ore Value="76" Type="Iron_02" Start="22" Depth="4"/>
-      <Ore Value="80" Type="Iron_02" Start="26" Depth="6"/>
-      <Ore Value="84" Type="Iron_02" Start="52" Depth="5"/>
-      <Ore Value="88" Type="Iron_02" Start="55" Depth="6"/>
-      <Ore Value="92" Type="Iron_02" Start="62" Depth="9"/>
-
-      <!-- Silver -->
-      <Ore Value="96"  Type="Silver_01" Start="21" Depth="3"/>
-      <Ore Value="100" Type="Silver_01" Start="25" Depth="3"/>
-      <Ore Value="104" Type="Silver_01" Start="31" Depth="5"/>
-      <Ore Value="108" Type="Silver_01" Start="55" Depth="8"/>
-      <Ore Value="112" Type="Silver_01" Start="58" Depth="9"/>
-      <Ore Value="116" Type="Silver_01" Start="63" Depth="11"/>
-
-      <!-- former Magnesium slots → Nickel/Silicon -->
-      <Ore Value="120" Type="Nickel_01"  Start="23" Depth="4"/>
-      <Ore Value="124" Type="Nickel_01"  Start="26" Depth="4"/>
-      <Ore Value="128" Type="Nickel_01"  Start="29" Depth="5"/>
-      <Ore Value="132" Type="Silicon_01" Start="53" Depth="7"/>
-      <Ore Value="136" Type="Silicon_01" Start="55" Depth="8"/>
-      <Ore Value="140" Type="Silicon_01" Start="59" Depth="10"/>
-
-      <!-- Ice (new — vanilla Triton had extra Iron/Silicon/Nickel here) -->
-      <Ore Value="144" Type="Ice_01" Start="32" Depth="3"/>
-      <Ore Value="148" Type="Ice_01" Start="35" Depth="4"/>
-      <Ore Value="152" Type="Ice_01" Start="38" Depth="5"/>
-      <Ore Value="156" Type="Ice_01" Start="50" Depth="6"/>
-      <Ore Value="160" Type="Ice_01" Start="60" Depth="7"/>
-      <Ore Value="164" Type="Ice_01" Start="70" Depth="8"/>
-
-      <!-- Gold (deep only) -->
-      <Ore Value="168" Type="Gold_01" Start="100" Depth="3"/>
-      <Ore Value="172" Type="Gold_01" Start="105" Depth="4"/>
-      <Ore Value="176" Type="Gold_01" Start="110" Depth="5"/>
-      <Ore Value="180" Type="Gold_01" Start="115" Depth="5"/>
-      <Ore Value="184" Type="Gold_01" Start="120" Depth="6"/>
-      <Ore Value="188" Type="Gold_01" Start="125" Depth="8"/>
-    </OreMappings>
-  </Definition>
-
-  <!-- ═══════════════════════════════════════════════════════════════ -->
-  <!-- MARS — Platinum (unique; replaces Cobalt/Silver/Magnesium/Gold) -->
-  <!-- ═══════════════════════════════════════════════════════════════ -->
-  <Definition xsi:type="PlanetGeneratorDefinition">
-    <Id>
-      <TypeId>PlanetGeneratorDefinition</TypeId>
-      <SubtypeId>Mars</SubtypeId>
-    </Id>
-    <OreMappings>
-      <!-- Surface Ice (shallow — vanilla Mars feature, kept) -->
-      <Ore Value="50" Type="Ice" Start="2" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- Surface quick-start ores -->
-      <Ore Value="200" Type="Iron_02"    Start="3" Depth="7" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="220" Type="Nickel_01"  Start="3" Depth="7" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="240" Type="Silicon_01" Start="3" Depth="7" TargetColor="#616c83" ColorInfluence="15"/>
-
-      <!-- Iron -->
       <Ore Value="1"  Type="Iron_02" Start="10" Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
       <Ore Value="4"  Type="Iron_02" Start="12" Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
       <Ore Value="8"  Type="Iron_02" Start="14" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
@@ -470,15 +46,13 @@
       <Ore Value="16" Type="Iron_02" Start="28" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
       <Ore Value="20" Type="Iron_02" Start="31" Depth="8" TargetColor="#616c83" ColorInfluence="15"/>
 
-      <!-- Nickel -->
       <Ore Value="24" Type="Nickel_01" Start="10" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="28" Type="Nickel_01" Start="11" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="32" Type="Nickel_01" Start="11" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="36" Type="Nickel_01" Start="24" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="28" Type="Nickel_01" Start="11" Depth="4" TargetColor="#b7340a" ColorInfluence="15"/>
+      <Ore Value="32" Type="Nickel_01" Start="11" Depth="6" TargetColor="#b7340a" ColorInfluence="15"/>
+      <Ore Value="36" Type="Nickel_01" Start="24" Depth="5" TargetColor="#b7340a" ColorInfluence="15"/>
       <Ore Value="40" Type="Nickel_01" Start="27" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
       <Ore Value="44" Type="Nickel_01" Start="30" Depth="8" TargetColor="#616c83" ColorInfluence="15"/>
 
-      <!-- Silicon -->
       <Ore Value="48" Type="Silicon_01" Start="9"  Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
       <Ore Value="52" Type="Silicon_01" Start="13" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
       <Ore Value="56" Type="Silicon_01" Start="10" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
@@ -486,7 +60,168 @@
       <Ore Value="64" Type="Silicon_01" Start="25" Depth="7" TargetColor="#616c83" ColorInfluence="15"/>
       <Ore Value="68" Type="Silicon_01" Start="27" Depth="9" TargetColor="#616c83" ColorInfluence="15"/>
 
-      <!-- former Cobalt slots → Iron (no Cobalt on Mars) -->
+      <!-- Cobalt (vanilla slots, kept) -->
+      <Ore Value="72" Type="Cobalt_01" Start="20" Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="76" Type="Cobalt_01" Start="22" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="80" Type="Cobalt_01" Start="26" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="84" Type="Cobalt_01" Start="52" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="88" Type="Cobalt_01" Start="55" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="92" Type="Cobalt_01" Start="62" Depth="9" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <!-- Cobalt (former Silver slots — Earth has no Silver underground) -->
+      <Ore Value="96"  Type="Cobalt_01" Start="21" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="100" Type="Cobalt_01" Start="25" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="104" Type="Cobalt_01" Start="31" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="108" Type="Cobalt_01" Start="55" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="112" Type="Cobalt_01" Start="58" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="116" Type="Cobalt_01" Start="63" Depth="11" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <!-- Iron (former shallow Magnesium slots — surface Magnesium removed; biome modifiers handle it) -->
+      <Ore Value="120" Type="Iron_02" Start="23" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="124" Type="Iron_02" Start="26" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="128" Type="Iron_02" Start="29" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <!-- Ice (former mid Magnesium slots → extra Ice) -->
+      <Ore Value="132" Type="Ice_01" Start="13" Depth="7"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="136" Type="Ice_01" Start="15" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="140" Type="Ice_01" Start="19" Depth="10" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <!-- Ice (vanilla slots, kept) -->
+      <Ore Value="144" Type="Ice_01" Start="22" Depth="2" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="148" Type="Ice_01" Start="25" Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="152" Type="Ice_01" Start="28" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <!-- Cobalt (deep, vanilla slots kept) -->
+      <Ore Value="156" Type="Cobalt_01" Start="80" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="160" Type="Cobalt_01" Start="89" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="164" Type="Cobalt_01" Start="96" Depth="11" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <!-- Iron (former shallow Gold slots — Earth has no Gold) -->
+      <Ore Value="168" Type="Iron_02" Start="30" Depth="1" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="172" Type="Iron_02" Start="32" Depth="2" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="176" Type="Iron_02" Start="35" Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <!-- Cobalt deep (former deep Gold) + Magnesium (rare, deep, only underground source) -->
+      <Ore Value="180" Type="Cobalt_01"    Start="100" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="184" Type="Magnesium_01" Start="107" Depth="1" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="188" Type="Magnesium_01" Start="112" Depth="2" TargetColor="#616c83" ColorInfluence="15"/>
+    </OreMappings>
+  </Definition>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- MOON — Silver + Gold (vanilla rare-ore slots kept)              -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <Definition xsi:type="PlanetGeneratorDefinition">
+    <Id>
+      <TypeId>PlanetGeneratorDefinition</TypeId>
+      <SubtypeId>Moon</SubtypeId>
+    </Id>
+    <OreMappings>
+      <Ore Value="200" Type="Iron_02"    Start="3" Depth="7" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="220" Type="Nickel_01"  Start="3" Depth="7" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="240" Type="Silicon_01" Start="3" Depth="7" TargetColor="#FFFFFF" ColorInfluence="15"/>
+
+      <Ore Value="1"  Type="Iron_02" Start="10" Depth="3" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="4"  Type="Iron_02" Start="12" Depth="3" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="8"  Type="Iron_02" Start="14" Depth="4" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="12" Type="Iron_02" Start="25" Depth="5" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="16" Type="Iron_02" Start="28" Depth="5" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="20" Type="Iron_02" Start="31" Depth="8" TargetColor="#FFFFFF" ColorInfluence="15"/>
+
+      <Ore Value="24" Type="Nickel_01" Start="10" Depth="4" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="28" Type="Nickel_01" Start="11" Depth="4" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="32" Type="Nickel_01" Start="11" Depth="6" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="36" Type="Nickel_01" Start="24" Depth="5" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="40" Type="Nickel_01" Start="27" Depth="5" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="44" Type="Nickel_01" Start="30" Depth="8" TargetColor="#FFFFFF" ColorInfluence="15"/>
+
+      <Ore Value="48" Type="Silicon_01" Start="9"  Depth="4" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="52" Type="Silicon_01" Start="13" Depth="4" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="56" Type="Silicon_01" Start="10" Depth="6" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="60" Type="Silicon_01" Start="22" Depth="6" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="64" Type="Silicon_01" Start="25" Depth="7" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="68" Type="Silicon_01" Start="27" Depth="9" TargetColor="#FFFFFF" ColorInfluence="15"/>
+
+      <!-- Iron (former Cobalt slots — moons have no Cobalt) -->
+      <Ore Value="72" Type="Iron_02" Start="20" Depth="3" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="76" Type="Iron_02" Start="22" Depth="4" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="80" Type="Iron_02" Start="26" Depth="6" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="84" Type="Iron_02" Start="52" Depth="5" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="88" Type="Iron_02" Start="55" Depth="6" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="92" Type="Iron_02" Start="62" Depth="9" TargetColor="#FFFFFF" ColorInfluence="15"/>
+
+      <!-- Silver (vanilla slots, kept) -->
+      <Ore Value="96"  Type="Silver_01" Start="21" Depth="3"  TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="100" Type="Silver_01" Start="25" Depth="3"  TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="104" Type="Silver_01" Start="31" Depth="5"  TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="108" Type="Silver_01" Start="55" Depth="8"  TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="112" Type="Silver_01" Start="58" Depth="9"  TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="116" Type="Silver_01" Start="63" Depth="11" TargetColor="#FFFFFF" ColorInfluence="15"/>
+
+      <!-- Iron (former Magnesium slots — moons have no Magnesium) -->
+      <Ore Value="120" Type="Iron_02" Start="23" Depth="4"  TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="124" Type="Iron_02" Start="26" Depth="4"  TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="128" Type="Iron_02" Start="29" Depth="5"  TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="132" Type="Iron_02" Start="53" Depth="7"  TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="136" Type="Iron_02" Start="55" Depth="8"  TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="140" Type="Iron_02" Start="59" Depth="10" TargetColor="#FFFFFF" ColorInfluence="15"/>
+
+      <!-- Ice (vanilla slots, kept) -->
+      <Ore Value="144" Type="Ice_01" Start="32" Depth="2"  TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="148" Type="Ice_01" Start="35" Depth="3"  TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="152" Type="Ice_01" Start="38" Depth="5"  TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="156" Type="Ice_01" Start="80" Depth="8"  TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="160" Type="Ice_01" Start="89" Depth="9"  TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="164" Type="Ice_01" Start="96" Depth="11" TargetColor="#FFFFFF" ColorInfluence="15"/>
+
+      <!-- Gold (shallow + deep, vanilla slots kept) -->
+      <Ore Value="168" Type="Gold_01" Start="40"  Depth="1" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="172" Type="Gold_01" Start="42"  Depth="2" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="176" Type="Gold_01" Start="45"  Depth="3" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="180" Type="Gold_01" Start="100" Depth="4" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="184" Type="Gold_01" Start="107" Depth="5" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="188" Type="Gold_01" Start="112" Depth="8" TargetColor="#FFFFFF" ColorInfluence="15"/>
+
+      <!-- Iron (former Platinum slots — moons have no Platinum) -->
+      <Ore Value="192" Type="Iron_02" Start="50"  Depth="1" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="196" Type="Iron_02" Start="51"  Depth="2" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="208" Type="Iron_02" Start="53"  Depth="4" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="212" Type="Iron_02" Start="110" Depth="5" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="217" Type="Iron_02" Start="114" Depth="6" TargetColor="#FFFFFF" ColorInfluence="15"/>
+      <Ore Value="222" Type="Iron_02" Start="119" Depth="8" TargetColor="#FFFFFF" ColorInfluence="15"/>
+    </OreMappings>
+  </Definition>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- EUROPA — Silver + Gold (same pattern as Moon)                   -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <Definition xsi:type="PlanetGeneratorDefinition">
+    <Id>
+      <TypeId>PlanetGeneratorDefinition</TypeId>
+      <SubtypeId>Europa</SubtypeId>
+    </Id>
+    <OreMappings>
+      <Ore Value="1"  Type="Iron_02" Start="10" Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="4"  Type="Iron_02" Start="12" Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="8"  Type="Iron_02" Start="14" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="12" Type="Iron_02" Start="25" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="16" Type="Iron_02" Start="28" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="20" Type="Iron_02" Start="31" Depth="8" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <Ore Value="24" Type="Nickel_01" Start="10" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="28" Type="Nickel_01" Start="11" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="32" Type="Nickel_01" Start="11" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="36" Type="Nickel_01" Start="24" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="40" Type="Nickel_01" Start="27" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="44" Type="Nickel_01" Start="30" Depth="8" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <Ore Value="48" Type="Silicon_01" Start="9"  Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="52" Type="Silicon_01" Start="13" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="56" Type="Silicon_01" Start="10" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="60" Type="Silicon_01" Start="22" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="64" Type="Silicon_01" Start="25" Depth="7" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="68" Type="Silicon_01" Start="27" Depth="9" TargetColor="#616c83" ColorInfluence="15"/>
+
       <Ore Value="72" Type="Iron_02" Start="20" Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
       <Ore Value="76" Type="Iron_02" Start="22" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
       <Ore Value="80" Type="Iron_02" Start="26" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
@@ -494,23 +229,20 @@
       <Ore Value="88" Type="Iron_02" Start="55" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
       <Ore Value="92" Type="Iron_02" Start="62" Depth="9" TargetColor="#616c83" ColorInfluence="15"/>
 
-      <!-- Platinum (former Silver slots) -->
-      <Ore Value="96"  Type="Platinum_01" Start="21" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="100" Type="Platinum_01" Start="25" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="104" Type="Platinum_01" Start="31" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="108" Type="Platinum_01" Start="55" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="112" Type="Platinum_01" Start="58" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="116" Type="Platinum_01" Start="63" Depth="11" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="96"  Type="Silver_01" Start="21" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="100" Type="Silver_01" Start="25" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="104" Type="Silver_01" Start="31" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="108" Type="Silver_01" Start="55" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="112" Type="Silver_01" Start="58" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="116" Type="Silver_01" Start="63" Depth="11" TargetColor="#616c83" ColorInfluence="15"/>
 
-      <!-- Platinum (former Magnesium slots) -->
-      <Ore Value="120" Type="Platinum_01" Start="23" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="124" Type="Platinum_01" Start="26" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="128" Type="Platinum_01" Start="29" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="132" Type="Platinum_01" Start="53" Depth="7"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="136" Type="Platinum_01" Start="55" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="140" Type="Platinum_01" Start="59" Depth="10" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="120" Type="Iron_02" Start="23" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="124" Type="Iron_02" Start="26" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="128" Type="Iron_02" Start="29" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="132" Type="Iron_02" Start="53" Depth="7"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="136" Type="Iron_02" Start="55" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="140" Type="Iron_02" Start="59" Depth="10" TargetColor="#616c83" ColorInfluence="15"/>
 
-      <!-- Ice (kept from vanilla Mars) -->
       <Ore Value="144" Type="Ice_01" Start="32" Depth="2"  TargetColor="#616c83" ColorInfluence="15"/>
       <Ore Value="148" Type="Ice_01" Start="35" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
       <Ore Value="152" Type="Ice_01" Start="38" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
@@ -518,34 +250,38 @@
       <Ore Value="160" Type="Ice_01" Start="89" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
       <Ore Value="164" Type="Ice_01" Start="96" Depth="11" TargetColor="#616c83" ColorInfluence="15"/>
 
-      <!-- Platinum (deep — former Gold slots) -->
-      <Ore Value="168" Type="Platinum_01" Start="40"  Depth="1"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="172" Type="Platinum_01" Start="42"  Depth="2"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="176" Type="Platinum_01" Start="45"  Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="180" Type="Platinum_01" Start="100" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="184" Type="Platinum_01" Start="107" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="188" Type="Platinum_01" Start="112" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="168" Type="Gold_01" Start="40"  Depth="1" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="172" Type="Gold_01" Start="42"  Depth="2" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="176" Type="Gold_01" Start="45"  Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="180" Type="Gold_01" Start="100" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="184" Type="Gold_01" Start="107" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="188" Type="Gold_01" Start="112" Depth="8" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <Ore Value="192" Type="Iron_02" Start="50"  Depth="1" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="196" Type="Iron_02" Start="51"  Depth="2" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="208" Type="Iron_02" Start="53"  Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="212" Type="Iron_02" Start="110" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="217" Type="Iron_02" Start="114" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="222" Type="Iron_02" Start="119" Depth="8" TargetColor="#616c83" ColorInfluence="15"/>
     </OreMappings>
   </Definition>
 
   <!-- ═══════════════════════════════════════════════════════════════ -->
-  <!-- ALIEN — Uranium ONLY (unique to this planet)                   -->
+  <!-- TITAN — Silver + Gold (same pattern as Moon/Europa)             -->
   <!-- ═══════════════════════════════════════════════════════════════ -->
   <Definition xsi:type="PlanetGeneratorDefinition">
     <Id>
       <TypeId>PlanetGeneratorDefinition</TypeId>
-      <SubtypeId>Alien</SubtypeId>
+      <SubtypeId>Titan</SubtypeId>
     </Id>
     <OreMappings>
-      <!-- Iron -->
-      <Ore Value="1"  Type="Iron_02" Start="10" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="4"  Type="Iron_02" Start="12" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="8"  Type="Iron_02" Start="14" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="12" Type="Iron_02" Start="25" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="16" Type="Iron_02" Start="28" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="20" Type="Iron_02" Start="31" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="1"  Type="Iron_02" Start="10" Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="4"  Type="Iron_02" Start="12" Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="8"  Type="Iron_02" Start="14" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="12" Type="Iron_02" Start="25" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="16" Type="Iron_02" Start="28" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="20" Type="Iron_02" Start="31" Depth="8" TargetColor="#616c83" ColorInfluence="15"/>
 
-      <!-- Nickel -->
       <Ore Value="24" Type="Nickel_01" Start="10" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
       <Ore Value="28" Type="Nickel_01" Start="11" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
       <Ore Value="32" Type="Nickel_01" Start="11" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
@@ -553,7 +289,6 @@
       <Ore Value="40" Type="Nickel_01" Start="27" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
       <Ore Value="44" Type="Nickel_01" Start="30" Depth="8" TargetColor="#616c83" ColorInfluence="15"/>
 
-      <!-- Silicon -->
       <Ore Value="48" Type="Silicon_01" Start="9"  Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
       <Ore Value="52" Type="Silicon_01" Start="13" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
       <Ore Value="56" Type="Silicon_01" Start="10" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
@@ -561,27 +296,27 @@
       <Ore Value="64" Type="Silicon_01" Start="25" Depth="7" TargetColor="#616c83" ColorInfluence="15"/>
       <Ore Value="68" Type="Silicon_01" Start="27" Depth="9" TargetColor="#616c83" ColorInfluence="15"/>
 
-      <!-- Uranium (former Cobalt/Silver/Magnesium slots — all rarer ore slots become Uranium) -->
-      <Ore Value="72"  Type="Uraninite_01" Start="20" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="76"  Type="Uraninite_01" Start="22" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="80"  Type="Uraninite_01" Start="26" Depth="6"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="84"  Type="Uraninite_01" Start="52" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="88"  Type="Uraninite_01" Start="55" Depth="6"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="92"  Type="Uraninite_01" Start="62" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="96"  Type="Uraninite_01" Start="21" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="100" Type="Uraninite_01" Start="25" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="104" Type="Uraninite_01" Start="31" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="108" Type="Uraninite_01" Start="55" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="112" Type="Uraninite_01" Start="58" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="116" Type="Uraninite_01" Start="63" Depth="11" TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="120" Type="Uraninite_01" Start="23" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="124" Type="Uraninite_01" Start="26" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="128" Type="Uraninite_01" Start="29" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="132" Type="Uraninite_01" Start="53" Depth="7"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="136" Type="Uraninite_01" Start="55" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="140" Type="Uraninite_01" Start="59" Depth="10" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="72" Type="Iron_02" Start="20" Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="76" Type="Iron_02" Start="22" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="80" Type="Iron_02" Start="26" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="84" Type="Iron_02" Start="52" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="88" Type="Iron_02" Start="55" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="92" Type="Iron_02" Start="62" Depth="9" TargetColor="#616c83" ColorInfluence="15"/>
 
-      <!-- Ice -->
+      <Ore Value="96"  Type="Silver_01" Start="21" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="100" Type="Silver_01" Start="25" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="104" Type="Silver_01" Start="31" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="108" Type="Silver_01" Start="55" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="112" Type="Silver_01" Start="58" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="116" Type="Silver_01" Start="63" Depth="11" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <Ore Value="120" Type="Iron_02" Start="23" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="124" Type="Iron_02" Start="26" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="128" Type="Iron_02" Start="29" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="132" Type="Iron_02" Start="53" Depth="7"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="136" Type="Iron_02" Start="55" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="140" Type="Iron_02" Start="59" Depth="10" TargetColor="#616c83" ColorInfluence="15"/>
+
       <Ore Value="144" Type="Ice_01" Start="32" Depth="2"  TargetColor="#616c83" ColorInfluence="15"/>
       <Ore Value="148" Type="Ice_01" Start="35" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
       <Ore Value="152" Type="Ice_01" Start="38" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
@@ -589,19 +324,252 @@
       <Ore Value="160" Type="Ice_01" Start="89" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
       <Ore Value="164" Type="Ice_01" Start="96" Depth="11" TargetColor="#616c83" ColorInfluence="15"/>
 
-      <!-- Uranium (deep — former Gold slots) -->
-      <Ore Value="168" Type="Uraninite_01" Start="40"  Depth="1"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="172" Type="Uraninite_01" Start="42"  Depth="2"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="176" Type="Uraninite_01" Start="45"  Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="180" Type="Uraninite_01" Start="100" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="184" Type="Uraninite_01" Start="107" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
-      <Ore Value="188" Type="Uraninite_01" Start="112" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="168" Type="Gold_01" Start="40"  Depth="1" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="172" Type="Gold_01" Start="42"  Depth="2" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="176" Type="Gold_01" Start="45"  Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="180" Type="Gold_01" Start="100" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="184" Type="Gold_01" Start="107" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="188" Type="Gold_01" Start="112" Depth="8" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <Ore Value="192" Type="Iron_02" Start="50"  Depth="1" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="196" Type="Iron_02" Start="51"  Depth="2" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="208" Type="Iron_02" Start="53"  Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="212" Type="Iron_02" Start="110" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="217" Type="Iron_02" Start="114" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="222" Type="Iron_02" Start="119" Depth="8" TargetColor="#616c83" ColorInfluence="15"/>
     </OreMappings>
   </Definition>
 
   <!-- ═══════════════════════════════════════════════════════════════ -->
-  <!-- PERTAM — Cobalt (canyons), Magnesium, Silver/Gold (rare)       -->
-  <!--          Ice added (vanilla Pertam had none)                   -->
+  <!-- TRITON — Magnesium ONLY (matches original Scarce Resources)     -->
+  <!--          No Cobalt, Silver, Gold, Platinum, Uranium, or Ice.   -->
+  <!--          Bring water from another body.                         -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <Definition xsi:type="PlanetGeneratorDefinition">
+    <Id>
+      <TypeId>PlanetGeneratorDefinition</TypeId>
+      <SubtypeId>Triton</SubtypeId>
+    </Id>
+    <OreMappings>
+      <Ore Value="200" Type="Iron_02"    Start="3" Depth="7" />
+      <Ore Value="220" Type="Nickel_01"  Start="3" Depth="7" />
+      <Ore Value="240" Type="Silicon_01" Start="3" Depth="7" />
+
+      <Ore Value="1"  Type="Iron_02" Start="10" Depth="3" />
+      <Ore Value="4"  Type="Iron_02" Start="12" Depth="3" />
+      <Ore Value="8"  Type="Iron_02" Start="14" Depth="4" />
+      <Ore Value="12" Type="Iron_02" Start="25" Depth="5" />
+      <Ore Value="16" Type="Iron_02" Start="28" Depth="5" />
+      <Ore Value="20" Type="Iron_02" Start="31" Depth="8" />
+
+      <Ore Value="24" Type="Nickel_01" Start="10" Depth="4" />
+      <Ore Value="28" Type="Nickel_01" Start="11" Depth="4" />
+      <Ore Value="32" Type="Nickel_01" Start="11" Depth="6" />
+      <Ore Value="36" Type="Nickel_01" Start="24" Depth="5" />
+      <Ore Value="40" Type="Nickel_01" Start="27" Depth="5" />
+      <Ore Value="44" Type="Nickel_01" Start="30" Depth="8" />
+
+      <Ore Value="48" Type="Silicon_01" Start="9"  Depth="4" />
+      <Ore Value="52" Type="Silicon_01" Start="13" Depth="4" />
+      <Ore Value="56" Type="Silicon_01" Start="10" Depth="6" />
+      <Ore Value="60" Type="Silicon_01" Start="22" Depth="6" />
+      <Ore Value="64" Type="Silicon_01" Start="25" Depth="7" />
+      <Ore Value="68" Type="Silicon_01" Start="27" Depth="9" />
+
+      <!-- Magnesium across all former rare-ore slots -->
+      <Ore Value="72"  Type="Magnesium_01" Start="20" Depth="3"  />
+      <Ore Value="76"  Type="Magnesium_01" Start="22" Depth="4"  />
+      <Ore Value="80"  Type="Magnesium_01" Start="26" Depth="6"  />
+      <Ore Value="84"  Type="Magnesium_01" Start="52" Depth="5"  />
+      <Ore Value="88"  Type="Magnesium_01" Start="55" Depth="6"  />
+      <Ore Value="92"  Type="Magnesium_01" Start="62" Depth="9"  />
+      <Ore Value="96"  Type="Magnesium_01" Start="21" Depth="3"  />
+      <Ore Value="100" Type="Magnesium_01" Start="25" Depth="3"  />
+      <Ore Value="104" Type="Magnesium_01" Start="31" Depth="5"  />
+      <Ore Value="108" Type="Magnesium_01" Start="55" Depth="8"  />
+      <Ore Value="112" Type="Magnesium_01" Start="58" Depth="9"  />
+      <Ore Value="116" Type="Magnesium_01" Start="63" Depth="11" />
+      <Ore Value="120" Type="Magnesium_01" Start="23" Depth="4"  />
+      <Ore Value="124" Type="Magnesium_01" Start="26" Depth="4"  />
+      <Ore Value="128" Type="Magnesium_01" Start="29" Depth="5"  />
+      <Ore Value="132" Type="Magnesium_01" Start="53" Depth="7"  />
+      <Ore Value="136" Type="Magnesium_01" Start="55" Depth="8"  />
+      <Ore Value="140" Type="Magnesium_01" Start="59" Depth="10" />
+
+      <!-- Vanilla Triton had Iron/Silicon/Nickel here — kept -->
+      <Ore Value="144" Type="Iron_02"    Start="32" Depth="2" />
+      <Ore Value="148" Type="Iron_02"    Start="35" Depth="3" />
+      <Ore Value="152" Type="Silicon_01" Start="38" Depth="5" />
+      <Ore Value="156" Type="Silicon_01" Start="80" Depth="8" />
+      <Ore Value="160" Type="Nickel_01"  Start="89" Depth="9" />
+      <Ore Value="164" Type="Nickel_01"  Start="96" Depth="11"/>
+
+      <!-- More Magnesium (former Gold slots) -->
+      <Ore Value="168" Type="Magnesium_01" Start="40"  Depth="1" />
+      <Ore Value="172" Type="Magnesium_01" Start="42"  Depth="2" />
+      <Ore Value="176" Type="Magnesium_01" Start="45"  Depth="3" />
+      <Ore Value="180" Type="Magnesium_01" Start="100" Depth="4" />
+      <Ore Value="184" Type="Magnesium_01" Start="107" Depth="5" />
+      <Ore Value="188" Type="Magnesium_01" Start="112" Depth="8" />
+    </OreMappings>
+  </Definition>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- MARS — Platinum (only as deep Gold-slot replacement)            -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <Definition xsi:type="PlanetGeneratorDefinition">
+    <Id>
+      <TypeId>PlanetGeneratorDefinition</TypeId>
+      <SubtypeId>Mars</SubtypeId>
+    </Id>
+    <OreMappings>
+      <!-- Surface Ice (vanilla Mars feature) -->
+      <Ore Value="50" Type="Ice" Start="2" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <Ore Value="200" Type="Iron_02"    Start="3" Depth="7" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="220" Type="Nickel_01"  Start="3" Depth="7" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="240" Type="Silicon_01" Start="3" Depth="7" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <Ore Value="1"  Type="Iron_02" Start="10" Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="4"  Type="Iron_02" Start="12" Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="8"  Type="Iron_02" Start="14" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="12" Type="Iron_02" Start="25" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="16" Type="Iron_02" Start="28" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="20" Type="Iron_02" Start="31" Depth="8" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <Ore Value="24" Type="Nickel_01" Start="10" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="28" Type="Nickel_01" Start="11" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="32" Type="Nickel_01" Start="11" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="36" Type="Nickel_01" Start="24" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="40" Type="Nickel_01" Start="27" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="44" Type="Nickel_01" Start="30" Depth="8" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <Ore Value="48" Type="Silicon_01" Start="9"  Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="52" Type="Silicon_01" Start="13" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="56" Type="Silicon_01" Start="10" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="60" Type="Silicon_01" Start="22" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="64" Type="Silicon_01" Start="25" Depth="7" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="68" Type="Silicon_01" Start="27" Depth="9" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <!-- Iron (former Cobalt/Silver/Magnesium slots — Mars has no Cobalt/Silver/Mg underground) -->
+      <Ore Value="72"  Type="Iron_02" Start="20" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="76"  Type="Iron_02" Start="22" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="80"  Type="Iron_02" Start="26" Depth="6"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="84"  Type="Iron_02" Start="52" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="88"  Type="Iron_02" Start="55" Depth="6"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="92"  Type="Iron_02" Start="62" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="96"  Type="Iron_02" Start="21" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="100" Type="Iron_02" Start="25" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="104" Type="Iron_02" Start="31" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="108" Type="Iron_02" Start="55" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="112" Type="Iron_02" Start="58" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="116" Type="Iron_02" Start="63" Depth="11" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="120" Type="Iron_02" Start="23" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="124" Type="Iron_02" Start="26" Depth="4"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="128" Type="Iron_02" Start="29" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="132" Type="Iron_02" Start="53" Depth="7"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="136" Type="Iron_02" Start="55" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="140" Type="Iron_02" Start="59" Depth="10" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <!-- Ice (vanilla slots, kept) -->
+      <Ore Value="144" Type="Ice_01" Start="32" Depth="2"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="148" Type="Ice_01" Start="35" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="152" Type="Ice_01" Start="38" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="156" Type="Ice_01" Start="80" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="160" Type="Ice_01" Start="89" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="164" Type="Ice_01" Start="96" Depth="11" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <!-- Platinum (former Gold slots — Mars's signature ore) -->
+      <Ore Value="168" Type="Platinum_01" Start="40"  Depth="1" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="172" Type="Platinum_01" Start="42"  Depth="2" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="176" Type="Platinum_01" Start="45"  Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="180" Type="Platinum_01" Start="100" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="184" Type="Platinum_01" Start="107" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="188" Type="Platinum_01" Start="112" Depth="8" TargetColor="#616c83" ColorInfluence="15"/>
+    </OreMappings>
+  </Definition>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- ALIEN — Uranium (former Ice slots) + bonus Ice in odd slots    -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <Definition xsi:type="PlanetGeneratorDefinition">
+    <Id>
+      <TypeId>PlanetGeneratorDefinition</TypeId>
+      <SubtypeId>Alien</SubtypeId>
+    </Id>
+    <OreMappings>
+      <Ore Value="1"  Type="Iron_02" Start="10" Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="4"  Type="Iron_02" Start="12" Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="8"  Type="Iron_02" Start="14" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="12" Type="Iron_02" Start="25" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="16" Type="Iron_02" Start="28" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="20" Type="Iron_02" Start="31" Depth="8" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <Ore Value="24" Type="Nickel_01" Start="10" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="28" Type="Nickel_01" Start="11" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="32" Type="Nickel_01" Start="11" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="36" Type="Nickel_01" Start="24" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="40" Type="Nickel_01" Start="27" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="44" Type="Nickel_01" Start="30" Depth="8" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <Ore Value="48" Type="Silicon_01" Start="9"  Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="52" Type="Silicon_01" Start="13" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="56" Type="Silicon_01" Start="10" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="60" Type="Silicon_01" Start="22" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="64" Type="Silicon_01" Start="25" Depth="7" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="68" Type="Silicon_01" Start="27" Depth="9" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <!-- Ice (former shallow Cobalt slots — bonus surface Ice on Alien) -->
+      <Ore Value="72" Type="Ice_01" Start="20" Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="76" Type="Ice_01" Start="22" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="80" Type="Ice_01" Start="26" Depth="6" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <!-- Iron (former deep Cobalt + Silver + deep Magnesium slots) -->
+      <Ore Value="84"  Type="Iron_02" Start="52" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="88"  Type="Iron_02" Start="55" Depth="6"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="92"  Type="Iron_02" Start="62" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="96"  Type="Iron_02" Start="21" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="100" Type="Iron_02" Start="25" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="104" Type="Iron_02" Start="31" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="108" Type="Iron_02" Start="55" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="112" Type="Iron_02" Start="58" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="116" Type="Iron_02" Start="63" Depth="11" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <!-- Ice (former shallow Magnesium slots) -->
+      <Ore Value="120" Type="Ice_01" Start="23" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="124" Type="Ice_01" Start="26" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="128" Type="Ice_01" Start="29" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <!-- Iron (former deep Magnesium slots) -->
+      <Ore Value="132" Type="Iron_02" Start="53" Depth="7"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="136" Type="Iron_02" Start="55" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="140" Type="Iron_02" Start="59" Depth="10" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <!-- URANIUM (former Ice slots — Alien's signature ore, 6 entries) -->
+      <Ore Value="144" Type="Uraninite_01" Start="32" Depth="2"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="148" Type="Uraninite_01" Start="35" Depth="3"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="152" Type="Uraninite_01" Start="38" Depth="5"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="156" Type="Uraninite_01" Start="80" Depth="8"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="160" Type="Uraninite_01" Start="89" Depth="9"  TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="164" Type="Uraninite_01" Start="96" Depth="11" TargetColor="#616c83" ColorInfluence="15"/>
+
+      <!-- Iron (former Gold slots — Alien has no Gold) -->
+      <Ore Value="168" Type="Iron_02" Start="40"  Depth="1" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="172" Type="Iron_02" Start="42"  Depth="2" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="176" Type="Iron_02" Start="45"  Depth="3" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="180" Type="Iron_02" Start="100" Depth="4" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="184" Type="Iron_02" Start="107" Depth="5" TargetColor="#616c83" ColorInfluence="15"/>
+      <Ore Value="188" Type="Iron_02" Start="112" Depth="8" TargetColor="#616c83" ColorInfluence="15"/>
+    </OreMappings>
+  </Definition>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- PERTAM — sparse rare ores + canyon Cobalt (value 250)           -->
+  <!-- Note: deviates from original Scarce Resources, which removed    -->
+  <!--       canyon Cobalt. Vanilla biome lock at value 250 produces   -->
+  <!--       400+ Cobalt deposits clustered in canyon terrain (zero    -->
+  <!--       at south pole / smooth deserts). Worth preserving as      -->
+  <!--       Pertam's signature geographic feature.                    -->
   <!-- ═══════════════════════════════════════════════════════════════ -->
   <Definition xsi:type="PlanetGeneratorDefinition">
     <Id>
@@ -609,14 +577,12 @@
       <SubtypeId>Pertam</SubtypeId>
     </Id>
     <OreMappings>
-      <!-- Surface quick-start ores -->
       <Ore Value="200" Type="Iron_02"    Start="3" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
       <Ore Value="220" Type="Nickel_01"  Start="3" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
       <Ore Value="240" Type="Silicon_01" Start="3" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
-      <!-- Value 250 maps to canyon terrain in Pertam's ore-map texture — keeps Cobalt there -->
+      <!-- Canyon Cobalt — geographically locked to canyon biomes by Pertam's ore-map texture -->
       <Ore Value="250" Type="Cobalt_01"  Start="3" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
 
-      <!-- Iron -->
       <Ore Value="1"  Type="Iron_02" Start="10" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
       <Ore Value="4"  Type="Iron_02" Start="12" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
       <Ore Value="8"  Type="Iron_02" Start="14" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
@@ -624,7 +590,6 @@
       <Ore Value="16" Type="Iron_02" Start="28" Depth="5" TargetColor="#000000" ColorInfluence="200"/>
       <Ore Value="20" Type="Iron_02" Start="31" Depth="5" TargetColor="#000000" ColorInfluence="200"/>
 
-      <!-- Nickel -->
       <Ore Value="24" Type="Nickel_01" Start="10" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
       <Ore Value="28" Type="Nickel_01" Start="11" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
       <Ore Value="32" Type="Nickel_01" Start="11" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
@@ -632,7 +597,6 @@
       <Ore Value="40" Type="Nickel_01" Start="27" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
       <Ore Value="44" Type="Nickel_01" Start="30" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
 
-      <!-- Silicon -->
       <Ore Value="48" Type="Silicon_01" Start="9"  Depth="3" TargetColor="#000000" ColorInfluence="200"/>
       <Ore Value="52" Type="Silicon_01" Start="13" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
       <Ore Value="56" Type="Silicon_01" Start="10" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
@@ -640,45 +604,47 @@
       <Ore Value="64" Type="Silicon_01" Start="25" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
       <Ore Value="68" Type="Silicon_01" Start="27" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
 
-      <!-- Cobalt (canyon region — also present at deeper general depths) -->
-      <Ore Value="72" Type="Cobalt_01" Start="20" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="76" Type="Cobalt_01" Start="22" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="80" Type="Cobalt_01" Start="26" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="84" Type="Cobalt_01" Start="36" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="88" Type="Cobalt_01" Start="44" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="92" Type="Cobalt_01" Start="62" Depth="5" TargetColor="#000000" ColorInfluence="200"/>
+      <!-- Former Cobalt slots scrambled into Silicon/Nickel -->
+      <Ore Value="72" Type="Silicon_01" Start="20" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="76" Type="Silicon_01" Start="22" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="80" Type="Silicon_01" Start="26" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="84" Type="Nickel_01"  Start="36" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="88" Type="Nickel_01"  Start="44" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="92" Type="Nickel_01"  Start="62" Depth="5" TargetColor="#000000" ColorInfluence="200"/>
 
-      <!-- Silver (rare) -->
-      <Ore Value="96"  Type="Silver_01" Start="21" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="100" Type="Silver_01" Start="25" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="104" Type="Silver_01" Start="31" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="108" Type="Silver_01" Start="55" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="112" Type="Silver_01" Start="58" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="116" Type="Silver_01" Start="63" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
+      <!-- Former Silver slots → Iron/Nickel -->
+      <Ore Value="96"  Type="Iron_02"   Start="21" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="100" Type="Iron_02"   Start="25" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="104" Type="Iron_02"   Start="31" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="108" Type="Nickel_01" Start="55" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="112" Type="Nickel_01" Start="58" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="116" Type="Nickel_01" Start="63" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
 
-      <!-- Magnesium (cracked-soil biome — ore texture assigns these slots to cracked-soil areas) -->
+      <!-- THE ONE Magnesium entry on Pertam -->
       <Ore Value="120" Type="Magnesium_01" Start="23" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="124" Type="Magnesium_01" Start="26" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="128" Type="Magnesium_01" Start="29" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="132" Type="Magnesium_01" Start="53" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="136" Type="Magnesium_01" Start="55" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="140" Type="Magnesium_01" Start="59" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
 
-      <!-- Ice (new — vanilla Pertam had extra Iron/Silicon/Nickel here) -->
-      <Ore Value="144" Type="Ice_01" Start="32" Depth="2" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="148" Type="Ice_01" Start="35" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="152" Type="Ice_01" Start="38" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="156" Type="Ice_01" Start="50" Depth="5" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="160" Type="Ice_01" Start="60" Depth="5" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="164" Type="Ice_01" Start="70" Depth="6" TargetColor="#000000" ColorInfluence="200"/>
+      <!-- Former Magnesium slots → Nickel -->
+      <Ore Value="124" Type="Nickel_01" Start="26" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="128" Type="Nickel_01" Start="29" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="132" Type="Nickel_01" Start="53" Depth="2" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="136" Type="Nickel_01" Start="55" Depth="2" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="140" Type="Nickel_01" Start="59" Depth="2" TargetColor="#000000" ColorInfluence="200"/>
 
-      <!-- Gold (rare — pushed deeper to require a large ore detector) -->
-      <Ore Value="168" Type="Gold_01" Start="80"  Depth="2" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="172" Type="Gold_01" Start="90"  Depth="2" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="176" Type="Gold_01" Start="100" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="180" Type="Gold_01" Start="110" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="184" Type="Gold_01" Start="120" Depth="5" TargetColor="#000000" ColorInfluence="200"/>
-      <Ore Value="188" Type="Gold_01" Start="130" Depth="6" TargetColor="#000000" ColorInfluence="200"/>
+      <!-- Vanilla Iron/Silicon/Nickel slots, kept (NO Ice on Pertam) -->
+      <Ore Value="144" Type="Iron_02"    Start="32" Depth="2" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="148" Type="Iron_02"    Start="35" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="152" Type="Silicon_01" Start="38" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="156" Type="Silicon_01" Start="80" Depth="5" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="160" Type="Nickel_01"  Start="89" Depth="5" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="164" Type="Nickel_01"  Start="96" Depth="1" TargetColor="#000000" ColorInfluence="200"/>
+
+      <!-- THE ONE Cobalt + Gold + Silver entries on Pertam -->
+      <Ore Value="168" Type="Cobalt_01" Start="40" Depth="2" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="172" Type="Nickel_01" Start="42" Depth="2" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="176" Type="Gold_01"   Start="45" Depth="3" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="180" Type="Silver_01" Start="80" Depth="4" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="184" Type="Nickel_01" Start="90" Depth="5" TargetColor="#000000" ColorInfluence="200"/>
+      <Ore Value="188" Type="Nickel_01" Start="110" Depth="6" TargetColor="#000000" ColorInfluence="200"/>
     </OreMappings>
   </Definition>
 

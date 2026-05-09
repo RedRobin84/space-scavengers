@@ -8,7 +8,7 @@ and would be painful to rediscover are recorded here.
 ## Ore Voxel Material SubtypeIds
 
 These are the values used in `<Ore Type="...">` inside `OreMappings`.
-They live in `Data/VoxelMaterials_asteroids.sbc`, not the planetary one.
+They live in `Data_Origin/VoxelMaterials_asteroids.sbc`, not the planetary one.
 
 | SubtypeId       | Mines       |
 |-----------------|-------------|
@@ -24,9 +24,11 @@ They live in `Data/VoxelMaterials_asteroids.sbc`, not the planetary one.
 | `Ice_01`        | Ice         |
 | `Ice`           | Ice (Mars surface shallow variant, value 50) |
 
-`Uraninite_01` is defined in `VoxelMaterials_asteroids.sbc` but **not** in
-`VoxelMaterials_planetary.sbc`. Whether the game accepts it in planetary
-`OreMappings` needs in-game verification.
+`Uraninite_01` is defined only in `VoxelMaterials_asteroids.sbc`, not in
+`VoxelMaterials_planetary.sbc`. **It does work in planetary `OreMappings`** —
+the original *Scarce Resources* mod uses it on Alien for Uranium deposits, and
+that part shipped successfully. The asteroid-defined material is loaded
+globally and can be referenced from planet OreMappings.
 
 ---
 
@@ -74,20 +76,62 @@ fall back to the vanilla values, not engine defaults. This means:
 
 ---
 
-## Surface Rocks — Magnesium (Not Implemented)
+## Surface Rocks — Two Layers
 
-The original *Scarce Resources* spec calls for Magnesium in surface rocks on
-EarthLike (32% Desert, 12% Forest, 0% Snow). This is **not achievable in XML
-alone**.
+Vanilla surface rocks come from two sources:
 
-Surface rocks are `MyObjectBuilder_VoxelMapStorageDefinition` items referenced
-in `<EnvironmentItems>`. The ore content of a rock is baked into its binary
-`.vx2` voxel file (e.g. `MediumStoneIronCoreStoneCoverage.vx2`). To add
-Magnesium rocks you would need a `MediumStoneMagnesiumCoreStoneCoverage.vx2`
-file created with the SE voxel editor or equivalent tooling.
+1. **Voxel storage chunks** (`.vx2` binary voxel files) — the rock geometry and
+   default ore content. These are scattered via `EnvironmentItems` entries with
+   `TypeId="MyObjectBuilder_VoxelMapStorageDefinition"`. The default rock cores
+   are mostly Iron-cored (`StoneCoverageIronCore`).
+2. **Biome material modifiers** — the `ModifierId` attribute on each
+   `EnvironmentItems` entry points to a `VoxelMaterialModifierDefinition` that
+   probabilistically swaps materials inside the chunk at spawn time
+   (e.g. `Iron_01` → `Magnesium_01`).
 
-The underground Magnesium veins (shallow rare + deep thin veins >100 m) in our
-`EarthLike` `OreMappings` are the implemented substitute.
+The original *Scarce Resources* spec ("32% Desert Magnesium, 12% Forest, 0% Snow")
+maps to the modifier `<Option Chance="...">` percentages — see
+`Data/VoxelMaterialChanges.sbc`. Adding *new rock geometries* (e.g. a
+`MediumStoneMagnesiumCoreStoneCoverage.vx2`) would require the SE voxel editor;
+adding ore *content* via modifiers is XML-only.
+
+---
+
+## Biome Material Modifiers (`MyObjectBuilder_VoxelMaterialModifierDefinition`)
+
+Vanilla `PlanetGeneratorDefinition` files reference biome modifier IDs from
+inside `<EnvironmentItems>`:
+
+```xml
+<Item TypeId="MyObjectBuilder_VoxelMapStorageDefinition"
+      GroupId="StoneCoverageIronCore"
+      ModifierId="EarthForestArea" Density="0.002" />
+```
+
+The `ModifierId` looks up a `MyObjectBuilder_VoxelMaterialModifierDefinition`
+which contains a list of `<Option Chance="...">` entries. Each option may have
+zero or more `<Change From="X" To="Y" />` substitutions. When the game spawns
+that surface rock chunk, it rolls the chances and applies the swaps.
+
+**Effect**: this lets a mod alter the *content* of the small rock chunks
+scattered across each biome (e.g. swap Iron_01/Iron_02 for Magnesium_01) without
+touching the planet definition itself. Vanilla rock chunks are mostly Iron-cored
+(`StoneCoverageIronCore`), so converting Iron→ rare ore is the primary lever.
+
+**Vanilla planet → modifier ID map** (from `Data_Origin/PlanetGeneratorDefinitions.sbc`):
+- EarthLike: `EarthForestArea`, `EarthDesertArea`, `EarthSnowArea`
+- Alien: `AlienForestArea`, `AlienDesertArea`, `AlienIcelandArea`
+- Mars: `Mars`
+- Moon: `Moon`
+- Europa, Titan, Triton, Pertam: similar (vary by biome layout)
+
+Because the IDs are already wired up in vanilla, shipping the modifier
+definitions alone is enough — no planet-def overrides needed. See
+`Data/VoxelMaterialChanges.sbc`.
+
+This mechanism is layered ON TOP of `OreMappings` (which controls the big
+underground deposits). Surface rocks are the convenience source; OreMappings
+deposits are the bulk supply.
 
 ---
 

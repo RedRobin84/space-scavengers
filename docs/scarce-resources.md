@@ -1,89 +1,76 @@
-# Scarce resources (by Claude)
+# Scarce Resources
 
-Those changes are inspired by Scarce Resources mod. All changes are made by AI.
+A faithful re-implementation of the Steam Workshop *Scarce Resources* mod, fixing
+the staleness bugs that broke the original.
 
-## Former vanilla settings for ores
+## Design
 
-  Every body had: Iron, Nickel, Silicon, Ice (same as now)
+Each celestial body has its own signature rare ore. Travel is required for
+progression. Surface rocks add a small probabilistic ore-conversion layer per
+biome on top of the underground deposits.
 
-  ---
-  EarthLike — Iron, Nickel, Silicon, Ice, Cobalt, Silver, Magnesium, Gold
+### Underground deposits (`Data/PlanetGeneratorDefinitions.sbc`)
 
-  Moon — Iron, Nickel, Silicon, Ice, Cobalt, Silver, Magnesium, Gold, Platinum
+Baseline on every body: Iron, Nickel, Silicon, Ice (where vanilla provided it).
 
-  Europa — Iron, Nickel, Silicon, Ice, Cobalt, Silver, Magnesium, Gold, Platinum
+| Body      | Signature ore(s)                                               | Notes |
+|-----------|----------------------------------------------------------------|-------|
+| EarthLike | **Cobalt** (16 slots — plentiful). **Magnesium** (2 deep thin slots, 107 m+) | The early-game Cobalt source. |
+| Moon      | **Silver** (6) + **Gold** (6, half shallow / half deep)        |       |
+| Europa    | **Silver** (6) + **Gold** (6)                                  | Same pattern as Moon. |
+| Titan     | **Silver** (6) + **Gold** (6)                                  | Same pattern as Moon. |
+| Triton    | **Magnesium ONLY** (24 slots) — no other rare ore, **no Ice**  | Bring water from elsewhere. |
+| Mars      | **Platinum** (6 — former Gold slots). Surface Ice at value 50 kept. |       |
+| Alien     | **Uranium** (6 — former Ice slots). Bonus Ice at former Cobalt/Magnesium slots. |       |
+| Pertam    | **1 entry each** of Magnesium, Gold, Silver, deep Cobalt. Plus **canyon Cobalt** at value 250 (geographically locked to canyon biome). | Sparse, but canyons are Cobalt-rich. |
 
-  Titan — Iron, Nickel, Silicon, Ice, Cobalt, Silver, Magnesium, Gold, Platinum
+### Surface rocks (`Data/VoxelMaterialChanges.sbc`)
 
-  Triton — Iron, Nickel, Silicon, Cobalt, Silver, Magnesium, Gold (no Ice, no Platinum)
+Vanilla planet definitions already reference biome modifier IDs in their
+`EnvironmentItems`. By defining those modifiers here, we get probabilistic ore
+swaps in the small rock chunks scattered across each biome, without touching
+planet definitions.
 
-  Mars — Iron, Nickel, Silicon, Ice, Cobalt, Silver, Magnesium, Gold (surface Ice patch at 2 m too)
+| Biome             | Iron→ rare ore chance |
+|-------------------|------------------------|
+| EarthDesertArea   | **32% Magnesium**, 17% Cobalt, 17% Nickel, 17% Silicon, 17% none |
+| EarthForestArea   | **12% Magnesium**, 22% Cobalt, 22% Nickel, 22% Silicon, 22% none |
+| EarthSnowArea     | 25% Cobalt, 25% Nickel, 25% Silicon, 25% none (no Magnesium) |
+| Mars              | **10% Platinum**, 30% Nickel, 30% Silicon, 30% none |
+| Moon              | **25% Gold + 25% Silver**, 50% none |
+| Europa            | **80% Gold** (very rich!), 20% none |
+| Titan             | 10% Cobalt, 40% Nickel, 40% Silicon (no precious metals in surface rocks) |
+| AlienDesert/Iceland/Forest | **10% Uraninite**, 30% Nickel, 30% Silicon, 30% none |
 
-  Alien — Iron, Nickel, Silicon, Ice, Cobalt, Silver, Magnesium, Gold (no Uranium at all)
+### Asteroids (`Data/VoxelMaterials_asteroids.sbc`)
 
-  Pertam — Iron, Nickel, Silicon, Cobalt, Silver, Magnesium, Gold (no Ice, no Platinum, no Uranium)
+Iron and Silver only. All other rare ores have `SpawnsInAsteroids=false` or
+their `AsteroidGeneratorSpawnProbabilityMultiplier` set to 0.
 
-  ---
-  The core problem with vanilla is that nearly every planet had the full set of rarer ores — Cobalt,
-  Silver, Magnesium, Gold everywhere — with no reason to travel. Uranium didn't exist on any planet.
-  Platinum was only on the moons (Moon, Europa, Titan) but everything else was identical, so there was
-   no progression path.
+## Intended progression path
 
-## New Scarce Resources system
+1. Start on Earth → Iron/Nickel/Silicon/Cobalt easy. Magnesium via desert
+   surface rocks (32% chance) or deep mining (107 m+).
+2. Reach orbit → asteroid Silver.
+3. Land on a moon → Silver + Gold underground; Gold also in surface rocks.
+4. Jump to Mars → Platinum.
+5. Jump to Alien → Uranium (reactors, late game).
+6. Triton → bulk Magnesium (bring Ice).
+7. Pertam → optional resource-mixed colony.
 
-Every body has as a baseline: Iron, Nickel, Silicon, Ice
+## Why the original mod was broken
 
-  ---
-  EarthLike
-  - Cobalt — plentiful, available from ~20 m down. The former Silver ore slots were repurposed as more
-   Cobalt, making Earth a strong early-game Cobalt source.
-  - Magnesium — rare. A few shallow veins at 23–29 m, plus thin deep veins starting at 105–130 m
-  (needs drilling or a good detector to find the deep ones).
-  - No Silver, Gold, Platinum, or Uranium.
+Three independent failure modes:
 
-  Moon / Europa / Titan / Triton (all moons, same logic)
-  - Silver — available from ~21 m, findable with a hand drill.
-  - Gold — deep only, starting at 100–125 m. You need a large ore detector at max range to locate it.
-  This is intentional and matches the original mod's "No Gold on the Moon" note.
-  - Vanilla Cobalt, Magnesium, and Platinum slots were converted to more Iron, Nickel, Silicon, or
-  additional Silver/Gold.
-  - Triton specifically: Ice was added (vanilla had none — those texture slots held extra
-  Iron/Silicon/Nickel).
+1. **Stale full planet definitions** — the original shipped 231 KB of full
+   vanilla planet copies, so every Keen update that added new properties
+   silently overwrote them with stale defaults.
+2. **XML parse error** — stray `.` on its own line in `VoxelMaterialChanges.sbc`
+   after `Silver_01`'s `AsteroidGeneratorSpawnProbabilityMultiplier`.
+3. **Voxel material redefinitions** — the original re-shipped full texture
+   bindings, same staleness risk.
 
-  Mars
-  - Platinum only as the rarer ore. It occupies all the slots that were previously Silver, Magnesium,
-  and Gold — so it's fairly widespread across the planet. Starts at moderate depths (~21 m) up to ~112
-   m deep.
-  - No Cobalt, Silver, Gold.
-
-  Alien
-  - Uranium (Uraninite_01) only. It fills 18 value slots — all the former Cobalt, Silver, Magnesium,
-  and Gold slots. It spans shallow (~20 m) to deep (~112 m), making it accessible but unique to this
-  planet.
-  - No other rarer ores at all.
-
-  Pertam
-  - Cobalt — in canyon terrain (value 250 in the ore texture is geographically locked to canyons by
-  the planet's texture map, preserved from vanilla). Also present deeper generally.
-  - Magnesium — tied to cracked-soil terrain areas via the ore texture.
-  - Silver — rare, at vanilla depths.
-  - Gold — rare, pushed deeper than vanilla (starts at 80–130 m instead of 40 m), so it requires a
-  proper ore detector.
-  - Ice — added (vanilla Pertam had none).
-
-  ---
-  Progression path as intended:
-
-  1. Start on Earth → get Iron, Nickel, Silicon, Cobalt, some Magnesium
-  2. Reach orbit → find Silver in asteroids (or fly to any moon)
-  3. Land on Moon → get Silver easily, hunt deep for Gold (jump drive)
-  4. Jump to Mars → get Platinum (hydrogen engines, thrusters)
-  5. Jump to Alien → get Uranium (reactors, no more relying on batteries/solar)
-
-  
-  Two things to note for testing:
-  1. SE needs to load this file from the mod root — confirm your mod loading setup handles files at
-  the root level (not inside Data/).
-  2. Uranium won't appear until you verify Uraninite_01 is recognised as a planetary ore type; it
-  exists in the asteroid voxel materials. If it doesn't spawn, the fallback would be creating a
-  planetary voxel material entry for it.
+This re-implementation uses **partial** `PlanetGeneratorDefinition` overrides
+(only `Id` + `OreMappings`) so vanilla terrain/sound/biome/vegetation continue
+to flow through. Voxel materials are only redefined for spawn-control fields,
+not textures.
