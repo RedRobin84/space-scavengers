@@ -1,0 +1,501 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+  <!--
+    SCARCE RESOURCES — Trade Station Plug
+
+    Closes the Economy 2 trade-station bypass: NPC stations can no longer SELL
+    rare ores or rare-material-bearing components, so resource progression still
+    requires planet-hopping. Stations remain fully functional for everything else
+    (contracts, repair, salvage, ship sales, gas, ammo, tools, food, basic parts).
+
+    Strips per faction OffersList:
+      Miner    : rare ores Mg/Ag/Au/Pt/U + their ingots (still listed in
+                 OrdersList — the player can still SELL these for credits)
+      Trader   : Superconductor (Au), Reactor (Ag), Thrust (Pt+Au+Co),
+                 GravityGenerator (Co+Ag+Au), Medical (Ag), Explosives (Mg)
+      Pirate   : Explosives (Mg)
+      Military : Explosives (Mg)
+      Builder  : not overridden (vanilla offers list contains no rare materials)
+
+    Why ship full Definitions: FactionTypeDefinition does not have documented
+    partial-merge semantics like PlanetGeneratorDefinition's OreMappings does.
+    Shipping only Id+OffersList would risk zeroing FactionRatio, station rules,
+    relations, gas trading, and contract counts. Full copies are stale-prone if
+    Keen adds new fields to FactionTypeDefinition — refresh from
+    Data_Origin/FactionTypes.sbc after major Keen updates.
+
+    Components KEPT in Trader.OffersList because they contain no rare ingots:
+      Construction, MetalGrid (3 Co), InteriorPlate, SteelPlate, Girder,
+      SmallTube, LargeTube, Motor, Display, BulletproofGlass, Computer,
+      RadioCommunication, Detector, SolarCell, PowerCell, Canvas, Datapad,
+      ZoneChip, EngineerPlushie. MetalGrid carries 3 Cobalt — kept because
+      Cobalt is Earth's signature ore (plentiful) in this mod.
+  -->
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- MINER — strip rare ores + rare ingots from offers                -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <Definition xsi:type="MyObjectBuilder_FactionTypeDefinition">
+    <Id Type="MyObjectBuilder_FactionTypeDefinition" Subtype="Miner" />
+
+    <FactionRatio>4</FactionRatio>
+    <Station_Rule_Min_Outpost>2</Station_Rule_Min_Outpost>
+    <Station_Rule_Max_Outpost>4</Station_Rule_Max_Outpost>
+    <Station_Rule_Min_Orbit>1</Station_Rule_Min_Orbit>
+    <Station_Rule_Max_Orbit>2</Station_Rule_Max_Orbit>
+    <Station_Rule_Min_Station>1</Station_Rule_Min_Station>
+    <Station_Rule_Max_Station>2</Station_Rule_Max_Station>
+    <PreferDeep>false</PreferDeep>
+
+    <Relations>
+      <Relation Faction="Miner" Variant="HostileMin_NeutralMid" />
+      <Relation Faction="Trader" Variant="FriendlyMax_HostileMid" />
+      <Relation Faction="Builder" Variant="Zero" />
+      <Relation Faction="Military" Variant="Zero" />
+      <Relation Faction="Pirate" Variant="HostileMin_NeutralMid" />
+    </Relations>
+    <FriendsWith>
+      <Faction>Trader</Faction>
+    </FriendsWith>
+
+    <TypeDescription>EconomyFaction_Description_Miner</TypeDescription>
+    <TypeDescriptionVariants>5</TypeDescriptionVariants>
+
+    <OffersList>
+      <ItemId Type="MyObjectBuilder_Ore" Subtype="Iron" />
+      <ItemId Type="MyObjectBuilder_Ore" Subtype="Nickel" />
+      <ItemId Type="MyObjectBuilder_Ore" Subtype="Cobalt" />
+      <ItemId Type="MyObjectBuilder_Ore" Subtype="Silicon" />
+      <!-- STRIPPED: Magnesium, Silver, Gold, Platinum, Uranium ores -->
+      <ItemId Type="MyObjectBuilder_Datapad" Subtype="Datapad" />
+
+      <ItemId Type="MyObjectBuilder_Ingot" Subtype="Iron" />
+      <ItemId Type="MyObjectBuilder_Ingot" Subtype="Nickel" />
+      <ItemId Type="MyObjectBuilder_Ingot" Subtype="Silicon" />
+      <ItemId Type="MyObjectBuilder_Ingot" Subtype="Cobalt" />
+      <!-- STRIPPED: Magnesium, Silver, Gold, Platinum, Uranium ingots -->
+
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="HandDrill3Item" />
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="HandDrill4Item" />
+
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="MealPack_Flatbread" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="MealPack_FruitPastry" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="MealPack_Ramen" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="Medkit" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="Powerkit" />
+
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="ClangCola" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="CosmicCoffee" />
+    </OffersList>
+
+    <OrdersList>
+      <ItemId Type="MyObjectBuilder_Ore" Subtype="Cobalt" />
+      <ItemId Type="MyObjectBuilder_Ore" Subtype="Magnesium" />
+      <ItemId Type="MyObjectBuilder_Ore" Subtype="Silver" />
+      <ItemId Type="MyObjectBuilder_Ore" Subtype="Gold" />
+      <ItemId Type="MyObjectBuilder_Ore" Subtype="Platinum" />
+      <ItemId Type="MyObjectBuilder_Ore" Subtype="Uranium" />
+
+      <ItemId Type="MyObjectBuilder_Component" Subtype="SteelPlate" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Construction" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Detector" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Motor" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Computer" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="LargeTube" />
+    </OrdersList>
+
+    <GridsForSale>
+      <PrefabName>Eco_Ship_LightSupplyCraft</PrefabName>
+      <PrefabName>Eco_Ship_BuddyMiner</PrefabName>
+      <PrefabName>Eco_Ship_RhinoMiner</PrefabName>
+      <PrefabName>Eco_Ship_H01Sapper</PrefabName>
+      <PrefabName>Eco_Ship_H01Prospector</PrefabName>
+      <PrefabName>Eco_Ship_TurtleMiner</PrefabName>
+      <PrefabName>Eco_Ship_KiteMiner</PrefabName>
+      <PrefabName>Eco_Ship_H04Advanced</PrefabName>
+      <PrefabName>Eco_Ship_B980Hauler</PrefabName>
+      <PrefabName>Eco_Rover_OR7Gravler</PrefabName>
+    </GridsForSale>
+
+    <CanSellOxygen>true</CanSellOxygen>
+    <CanSellHydrogen>true</CanSellHydrogen>
+    <MinimumOfferGasAmount>5000</MinimumOfferGasAmount>
+    <MaximumOfferGasAmount>45000</MaximumOfferGasAmount>
+
+    <MaxContractCount>25</MaxContractCount>
+
+  </Definition>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- TRADER — strip rare-material-bearing components from offers     -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <Definition xsi:type="MyObjectBuilder_FactionTypeDefinition">
+    <Id Type="MyObjectBuilder_FactionTypeDefinition" Subtype="Trader" />
+
+    <FactionRatio>3</FactionRatio>
+    <Station_Rule_Min_Orbit>1</Station_Rule_Min_Orbit>
+    <Station_Rule_Max_Orbit>2</Station_Rule_Max_Orbit>
+    <Station_Rule_Min_Outpost>1</Station_Rule_Min_Outpost>
+    <Station_Rule_Max_Outpost>3</Station_Rule_Max_Outpost>
+    <Station_Rule_Min_Deep>2</Station_Rule_Min_Deep>
+    <Station_Rule_Max_Deep>5</Station_Rule_Max_Deep>
+    <TypeDescription>EconomyFaction_Description_Trader</TypeDescription>
+    <TypeDescriptionVariants>5</TypeDescriptionVariants>
+    <Relations>
+      <Relation Faction="Military" Variant="Zero" />
+      <Relation Faction="Trader" Variant="HostileMin_NeutralMid" />
+      <Relation Faction="Builder" Variant="FriendlyMax_HostileMid" />
+      <Relation Faction="Pirate" Variant="HostileMin_NeutralMid" />
+    </Relations>
+    <FriendsWith>
+      <Faction>Miner</Faction>
+      <Faction>Builder</Faction>
+    </FriendsWith>
+    <PreferDeep>false</PreferDeep>
+
+    <OffersList>
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="AutomaticRifleItem" />
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="PreciseAutomaticRifleItem" />
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="RapidFireAutomaticRifleItem" />
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="UltimateAutomaticRifleItem" />
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="SemiAutoPistolItem" />
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="FullAutoPistolItem" />
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="ElitePistolItem" />
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="BasicHandHeldLauncherItem" />
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="AdvancedHandHeldLauncherItem" />
+
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="WelderItem" />
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="Welder2Item" />
+
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="AngleGrinderItem" />
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="AngleGrinder2Item" />
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="AngleGrinder3Item" />
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="AngleGrinder4Item" />
+
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="HandDrillItem" />
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="HandDrill2Item" />
+
+      <ItemId Type="MyObjectBuilder_OxygenContainerObject" Subtype="OxygenBottle" />
+      <ItemId Type="MyObjectBuilder_GasContainerObject" Subtype="HydrogenBottle" />
+
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Construction" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="MetalGrid" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="InteriorPlate" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="SteelPlate" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Girder" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="SmallTube" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="LargeTube" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Motor" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Display" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="BulletproofGlass" />
+      <!-- STRIPPED: Superconductor (Au) -->
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Computer" />
+      <!-- STRIPPED: Reactor (Ag), Thrust (Pt+Au+Co), GravityGenerator (Co+Ag+Au) -->
+      <ItemId Type="MyObjectBuilder_Component" Subtype="RadioCommunication" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Detector" />
+      <!-- STRIPPED: Explosives (Mg) -->
+      <ItemId Type="MyObjectBuilder_Component" Subtype="SolarCell" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="PowerCell" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Canvas" />
+      <!-- STRIPPED: Medical (Ag) -->
+      <ItemId Type="MyObjectBuilder_Datapad" Subtype="Datapad" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="ZoneChip" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="EngineerPlushie" />
+
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="NATO_25x184mm" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="Missile200mm" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="AutocannonClip" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="MediumCalibreAmmo" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="LargeCalibreAmmo" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="LargeRailgunAmmo" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="SmallRailgunAmmo" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="SemiAutoPistolMagazine" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="FullAutoPistolMagazine" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="ElitePistolMagazine" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="AutomaticRifleGun_Mag_20rd" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="RapidFireAutomaticRifleGun_Mag_50rd" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="PreciseAutomaticRifleGun_Mag_5rd" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="UltimateAutomaticRifleGun_Mag_30rd" />
+
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="Medkit" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="Powerkit" />
+
+      <ItemId Type="MyObjectBuilder_SeedItem" Subtype="Fruit" />
+      <ItemId Type="MyObjectBuilder_SeedItem" Subtype="Grain" />
+      <ItemId Type="MyObjectBuilder_SeedItem" Subtype="Mushrooms" />
+      <ItemId Type="MyObjectBuilder_SeedItem" Subtype="Vegetables" />
+
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="MammalMeatRaw" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="InsectMeatRaw" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="MealPack_Flatbread" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="MealPack_FruitPastry" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="MealPack_Ramen" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="MealPack_Spaghetti" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="MealPack_Burrito" />
+
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="ClangCola" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="CosmicCoffee" />
+    </OffersList>
+
+    <OrdersList>
+      <ItemId Type="MyObjectBuilder_Ingot" Subtype="Cobalt" />
+      <ItemId Type="MyObjectBuilder_Ingot" Subtype="Magnesium" />
+      <ItemId Type="MyObjectBuilder_Ingot" Subtype="Silver" />
+      <ItemId Type="MyObjectBuilder_Ingot" Subtype="Gold" />
+      <ItemId Type="MyObjectBuilder_Ingot" Subtype="Platinum" />
+      <ItemId Type="MyObjectBuilder_Ingot" Subtype="Uranium" />
+
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Superconductor" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Reactor" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Thrust" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="GravityGenerator" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="RadioCommunication" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Detector" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="SolarCell" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="PowerCell" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="EngineerPlushie" />
+      <ItemId Type="MyObjectBuilder_Ingot" Subtype="PrototechScrap" />
+    </OrdersList>
+
+    <GridsForSale>
+      <PrefabName>Eco_Ship_TIonFade</PrefabName>
+      <PrefabName>Eco_Ship_MiniMerchant</PrefabName>
+      <PrefabName>Eco_Ship_JClassCourier</PrefabName>
+      <PrefabName>Eco_Ship_AmbassadorExplorer</PrefabName>
+      <PrefabName>Eco_Ship_H2BullwarkHauler</PrefabName>
+      <PrefabName>Eco_Ship_CR2Shrike</PrefabName>
+      <PrefabName>Eco_Ship_LightSupplyCraft</PrefabName>
+      <PrefabName>Eco_Ship_WaylineSutler</PrefabName>
+      <PrefabName>Eco_Ship_R3StartSkiff</PrefabName>
+      <PrefabName>Eco_Rover_LunarScoutMk2</PrefabName>
+      <PrefabName>Eco_Ship_CivicHauler</PrefabName>
+      <PrefabName>Eco_Ship_LunarArk</PrefabName>
+      <PrefabName>Eco_Ship_HaulFrameJ</PrefabName>
+      <PrefabName>Eco_Ship_HeavyModuleFreighter</PrefabName>
+    </GridsForSale>
+
+    <CanSellOxygen>true</CanSellOxygen>
+    <CanSellHydrogen>true</CanSellHydrogen>
+    <MinimumOfferGasAmount>5000</MinimumOfferGasAmount>
+    <MaximumOfferGasAmount>45000</MaximumOfferGasAmount>
+
+    <MaxContractCount>25</MaxContractCount>
+
+  </Definition>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- PIRATE — strip Explosives (Magnesium content)                    -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <Definition xsi:type="MyObjectBuilder_FactionTypeDefinition">
+    <Id Type="MyObjectBuilder_FactionTypeDefinition" Subtype="Pirate" />
+
+    <FactionRatio>0</FactionRatio>
+    <Station_Rule_Min_Orbit>1</Station_Rule_Min_Orbit>
+    <Station_Rule_Max_Orbit>3</Station_Rule_Max_Orbit>
+    <Station_Rule_Min_Outpost>1</Station_Rule_Min_Outpost>
+    <Station_Rule_Max_Outpost>3</Station_Rule_Max_Outpost>
+    <Station_Rule_Min_Station>1</Station_Rule_Min_Station>
+    <Station_Rule_Max_Station>3</Station_Rule_Max_Station>
+    <TypeDescription>EconomyFaction_Description_Pirate</TypeDescription>
+    <TypeDescriptionVariants>5</TypeDescriptionVariants>
+
+    <Relations>
+      <Relation Faction="Pirate" Variant="Zero" />
+      <Relation Faction="Military" Variant="HostileMin_NeutralMid" />
+    </Relations>
+
+    <PreferDeep>false</PreferDeep>
+
+    <OffersList>
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="AutocannonClip" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="LargeCalibreAmmo" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="MediumCalibreAmmo" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="LargeRailgunAmmo" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="SmallRailgunAmmo" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="NATO_25x184mm" />
+
+      <!-- STRIPPED: Explosives (Mg) -->
+
+      <ItemId Type="MyObjectBuilder_Datapad" Subtype="Datapad" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="ZoneChip" />
+
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="FullAutoPistolItem" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="FullAutoPistolMagazine" />
+
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="RapidFireAutomaticRifleItem" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="RapidFireAutomaticRifleGun_Mag_50rd" />
+
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="BasicHandHeldLauncherItem" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="Missile200mm" />
+
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="AngleGrinder3Item" />
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="AngleGrinder4Item" />
+
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="MammalMeatRaw" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="InsectMeatRaw" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="MealPack_Ramen" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="MealPack_Spaghetti" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="MealPack_Burrito" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="Medkit" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="Powerkit" />
+    </OffersList>
+
+    <OrdersList>
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Construction" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="MetalGrid" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="InteriorPlate" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="SteelPlate" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Girder" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="SmallTube" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="LargeTube" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Motor" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Display" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="BulletproofGlass" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Superconductor" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Computer" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Reactor" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Thrust" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="GravityGenerator" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="RadioCommunication" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Detector" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="SolarCell" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="PowerCell" />
+
+      <ItemId Type="MyObjectBuilder_Ingot" Subtype="Magnesium" />
+      <ItemId Type="MyObjectBuilder_Ingot" Subtype="Uranium" />
+
+      <ItemId Type="MyObjectBuilder_Ingot" Subtype="Gold" />
+      <ItemId Type="MyObjectBuilder_Ingot" Subtype="Silver" />
+      <ItemId Type="MyObjectBuilder_Ingot" Subtype="Platinum" />
+      <ItemId Type="MyObjectBuilder_Ingot" Subtype="PrototechScrap" />
+    </OrdersList>
+
+    <GridsForSale>
+      <PrefabName>Eco_Ship_Pirate_MiniMerchant</PrefabName>
+      <PrefabName>Eco_Ship_Pirate_JClassCourier</PrefabName>
+      <PrefabName>Eco_Ship_Pirate_CR2Shrike</PrefabName>
+      <PrefabName>Eco_Ship_LightSupplyCraft</PrefabName>
+      <PrefabName>Eco_Ship_Pirate_RookGunship</PrefabName>
+      <PrefabName>Eco_Rover_LunarScoutMk6</PrefabName>
+      <PrefabName>Eco_Ship_Pirate_HullBreaker</PrefabName>
+      <PrefabName>Eco_Missile_LM3LateralMissile</PrefabName>
+      <PrefabName>Eco_Ship_Pirate_HaulFrameJ</PrefabName>
+    </GridsForSale>
+
+    <CanSellOxygen>false</CanSellOxygen>
+    <CanSellHydrogen>true</CanSellHydrogen>
+    <MinimumOfferGasAmount>5000</MinimumOfferGasAmount>
+    <MaximumOfferGasAmount>45000</MaximumOfferGasAmount>
+
+    <MaxContractCount>25</MaxContractCount>
+
+  </Definition>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- MILITARY — strip Explosives (Magnesium content)                  -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <Definition xsi:type="MyObjectBuilder_FactionTypeDefinition">
+    <Id Type="MyObjectBuilder_FactionTypeDefinition" Subtype="Military" />
+
+    <FactionRatio>3</FactionRatio>
+    <Station_Rule_Min_Orbit>1</Station_Rule_Min_Orbit>
+    <Station_Rule_Max_Orbit>3</Station_Rule_Max_Orbit>
+    <Station_Rule_Min_Outpost>1</Station_Rule_Min_Outpost>
+    <Station_Rule_Max_Outpost>3</Station_Rule_Max_Outpost>
+    <Station_Rule_Min_Station>1</Station_Rule_Min_Station>
+    <Station_Rule_Max_Station>3</Station_Rule_Max_Station>
+    <TypeDescription>EconomyFaction_Description_Military</TypeDescription>
+    <TypeDescriptionVariants>5</TypeDescriptionVariants>
+
+    <Relations>
+      <Relation Faction="Military" Variant="FriendlyMax_HostileMid" />
+    </Relations>
+
+    <PreferDeep>false</PreferDeep>
+
+    <OffersList>
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="AutocannonClip" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="LargeCalibreAmmo" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="MediumCalibreAmmo" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="LargeRailgunAmmo" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="SmallRailgunAmmo" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="NATO_25x184mm" />
+
+      <!-- STRIPPED: Explosives (Mg) -->
+
+      <ItemId Type="MyObjectBuilder_Datapad" Subtype="Datapad" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="ZoneChip" />
+
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="ElitePistolItem" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="ElitePistolMagazine" />
+
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="PreciseAutomaticRifleItem" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="PreciseAutomaticRifleGun_Mag_5rd" />
+
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="BasicHandHeldLauncherItem" />
+      <ItemId Type="MyObjectBuilder_AmmoMagazine" Subtype="Missile200mm" />
+
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="AngleGrinder3Item" />
+      <ItemId Type="MyObjectBuilder_PhysicalGunObject" Subtype="AngleGrinder4Item" />
+
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="MammalMeatRaw" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="InsectMeatRaw" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="MealPack_Flatbread" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="MealPack_FruitPastry" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="MealPack_Ramen" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="MealPack_Spaghetti" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="MealPack_Burrito" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="Medkit" />
+      <ItemId Type="MyObjectBuilder_ConsumableItem" Subtype="Powerkit" />
+    </OffersList>
+
+    <OrdersList>
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Construction" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="MetalGrid" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="InteriorPlate" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="SteelPlate" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Girder" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="SmallTube" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="LargeTube" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Motor" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Display" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="BulletproofGlass" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Superconductor" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Computer" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Reactor" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Thrust" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="GravityGenerator" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="RadioCommunication" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="Detector" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="SolarCell" />
+      <ItemId Type="MyObjectBuilder_Component" Subtype="PowerCell" />
+
+      <ItemId Type="MyObjectBuilder_Ingot" Subtype="Magnesium" />
+      <ItemId Type="MyObjectBuilder_Ingot" Subtype="Uranium" />
+
+      <ItemId Type="MyObjectBuilder_Ingot" Subtype="PrototechScrap" />
+    </OrdersList>
+
+    <GridsForSale>
+      <PrefabName>Eco_Ship_TIonFade</PrefabName>
+      <PrefabName>Eco_Ship_H2BullwarkHauler</PrefabName>
+      <PrefabName>Eco_Ship_RookGunship</PrefabName>
+      <PrefabName>Eco_Rover_LunarScoutMk6</PrefabName>
+      <PrefabName>Eco_Missile_LM3LateralMissile</PrefabName>
+      <PrefabName>Eco_Ship_WardenStrikeCraft</PrefabName>
+      <PrefabName>Eco_Ship_TwinRailDrone</PrefabName>
+      <PrefabName>Eco_Ship_SnubShip</PrefabName>
+      <PrefabName>Eco_Ship_H1IndustrialCorvette</PrefabName>
+    </GridsForSale>
+
+    <CanSellOxygen>true</CanSellOxygen>
+    <CanSellHydrogen>true</CanSellHydrogen>
+    <MinimumOfferGasAmount>5000</MinimumOfferGasAmount>
+    <MaximumOfferGasAmount>45000</MaximumOfferGasAmount>
+
+    <MaxContractCount>25</MaxContractCount>
+
+  </Definition>
+
+</Definitions>

@@ -47,6 +47,30 @@ planet definitions.
 Iron and Silver only. All other rare ores have `SpawnsInAsteroids=false` or
 their `AsteroidGeneratorSpawnProbabilityMultiplier` set to 0.
 
+### Trade stations (`Data/FactionTypes.sbc`)
+
+Plugs the Economy 2 trade-station bypass. NPC stations would otherwise sell
+rare ores and rare-material-bearing components from any planet, defeating the
+travel-required progression. Per-faction `OffersList` strips:
+
+| Faction  | Removed                                                                                |
+|----------|----------------------------------------------------------------------------------------|
+| Miner    | Mg/Ag/Au/Pt/U ores and ingots                                                          |
+| Trader   | Superconductor (Au), Reactor (Ag), Thrust (Pt+Au+Co), GravityGenerator (Co+Ag+Au), Medical (Ag), Explosives (Mg) |
+| Pirate   | Explosives (Mg)                                                                        |
+| Military | Explosives (Mg)                                                                        |
+| Builder  | Not overridden — vanilla offers list contains no rare materials                        |
+
+Stations remain fully functional: contracts, repair, salvage, ship sales, gas
+trading, ammo, tools, food, basic components (SteelPlate, Construction, Motor,
+Computer, Display, etc.) all unaffected. `OrdersList` is preserved everywhere —
+the player can still **sell** rare ingots to NPC stations for credits.
+
+Full `FactionTypeDefinition` blocks are shipped (not partial) because the
+definition type doesn't have documented merge semantics like
+`PlanetGeneratorDefinition` does. Refresh from `Data_Origin/FactionTypes.sbc`
+after major Keen updates that touch the economy.
+
 ## Intended progression path
 
 1. Start on Earth → Iron/Nickel/Silicon/Cobalt easy. Magnesium via desert
