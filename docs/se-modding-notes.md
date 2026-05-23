@@ -60,19 +60,34 @@ change the geographic distribution without editing the binary texture.
 
 ---
 
-## Partial Planet Definition Overrides
+## Planet Definition Overrides — must be FULL, not partial
 
-`PlanetGeneratorDefinition` in SE mods can be **partial** — you only need to
-include the sections you want to change. Sections absent from the mod definition
-fall back to the vanilla values, not engine defaults. This means:
+**`PlanetGeneratorDefinition` overrides do NOT merge with vanilla.** A definition
+that reuses a vanilla `SubtypeId` *fully replaces* the vanilla one. Any section
+absent from the mod definition becomes null/empty, **not** the vanilla value.
 
-- Overriding only `<OreMappings>` leaves terrain, sounds, biomes, and vegetation
-  fully intact from vanilla.
-- This is why the original *Scarce Resources* mod broke: it shipped full
-  definitions that became stale when Keen added new properties to planet defs
-  in later updates.
-- Our implementation uses partial definitions (Id + OreMappings only) to avoid
-  this fragility.
+This was the cause of the mod-loading crash: shipping `Id + OreMappings` only
+left `DefaultSurfaceMaterial`, `SurfaceMaterialTable`, and `ComplexMaterials`
+null. On world load, `MyPlanetMaterialProvider` then passed a null material def
+into the `PlanetMaterial(...)` constructor → `NullReferenceException` for every
+planet → "Error during loading session".
+
+`InheritFrom` does **not** rescue a same-subtype override: by the time it
+resolves, the mod's own definition has already replaced vanilla in the
+definition manager, so `InheritFrom("EarthLike")` from a mod `EarthLike` just
+points at itself.
+
+**Therefore each overridden planet must ship the FULL vanilla definition with
+only `<OreMappings>` swapped in** (this is what `Data/PlanetGeneratorDefinitions.sbc`
+now does, regenerated from `Data_Origin/`). This reintroduces the staleness risk
+the original *Scarce Resources* hit (full defs go stale when Keen adds planet
+properties), so after each major game update, re-merge: copy the current vanilla
+defs from `Data_Origin/` and re-apply the custom `<OreMappings>` blocks. The only
+mod-specific content per planet lives inside `<OreMappings>`.
+
+The staleness-free alternative is a runtime mod script that rewrites ore mappings
+in code (e.g. how *AQD - Vanilla Ore Distribution* works), avoiding XML planet
+overrides entirely.
 
 ---
 
